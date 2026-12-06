@@ -35,7 +35,7 @@ namespace MusicCollection
                         Pause();
                         break;
                     case "3":
-                        Console.WriteLine("Поки не зроблено.");
+                        ShowListeningStatsTable();
                         Pause();
                         break;
                     case "0":
@@ -83,6 +83,64 @@ namespace MusicCollection
                 double y = 12.5 * Math.Sqrt(x) + 3.2 * x;
                 Console.WriteLine($"{x,-18:F2} | {y,15:F2}");
             }
+        }
+
+        static void ShowListeningStatsTable()
+        {
+            Console.WriteLine("=== Статистика прослуховувань (жанри / дні) ===");
+
+            Console.Write("Введіть кількість жанрів (рядків, 1-15): ");
+            if (!int.TryParse(Console.ReadLine(), out int rows) || rows <= 0 || rows > 15)
+            {
+                Console.WriteLine("Помилка: кількість рядків має бути цілим числом від 1 до 15.");
+                return;
+            }
+
+            Console.Write("Введіть кількість днів (стовпців, 1-10): ");
+            if (!int.TryParse(Console.ReadLine(), out int cols) || cols <= 0 || cols > 10)
+            {
+                Console.WriteLine("Помилка: кількість стовпців має бути цілим числом від 1 до 10.");
+                return;
+            }
+
+            Console.WriteLine();
+
+            int[] colTotals = new int[cols];
+            int grandTotal = 0;
+
+            Console.Write($"{"Жанр \\ День",-14}");
+            for (int col = 1; col <= cols; col++)
+            {
+                Console.Write($"{"День " + col,9}");
+            }
+            Console.WriteLine($"{"Разом",10}");
+            Console.WriteLine(new string('-', 14 + cols * 9 + 10));
+
+            for (int row = 1; row <= rows; row++)
+            {
+                int rowTotal = 0;
+                Console.Write($"{"Жанр №" + row,-14}");
+
+                for (int col = 1; col <= cols; col++)
+                {
+                    int listens = (row * 7 + col * 4) % 25 + 5;
+                    rowTotal += listens;
+                    colTotals[col - 1] += listens;
+
+                    Console.Write($"{listens,9}");
+                }
+
+                grandTotal += rowTotal;
+                Console.WriteLine($"{rowTotal,10}");
+            }
+
+            Console.WriteLine(new string('-', 14 + cols * 9 + 10));
+            Console.Write($"{"Разом",-14}");
+            for (int col = 0; col < cols; col++)
+            {
+                Console.Write($"{colTotals[col],9}");
+            }
+            Console.WriteLine($"{grandTotal,10}");
         }
 
         static void Pause()
