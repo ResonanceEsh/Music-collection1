@@ -14,40 +14,29 @@ namespace MusicCollection
 
             while (running)
             {
-                Console.WriteLine("=== Музична колекція ===");
-                Console.WriteLine("1 - довідка про програму та сутність");
-                Console.WriteLine("2 - розрахунок вартості треків (табулювання)");
-                Console.WriteLine("3 - статистика прослуховувань за жанрами та днями (таблиця)");
-                Console.WriteLine("0 - вихід");
-                Console.Write("Ваш вибір: ");
-
+                ShowMenu();
                 string choice = Console.ReadLine();
                 Console.WriteLine();
 
                 switch (choice)
                 {
-                    case "1":
-                        ShowAbout();
-                        Pause();
-                        break;
-                    case "2":
-                        ShowCostTabulation();
-                        Pause();
-                        break;
-                    case "3":
-                        ShowListeningStatsTable();
-                        Pause();
-                        break;
-                    case "0":
-                        running = false;
-                        Console.WriteLine("Роботу завершено. До побачення!");
-                        break;
-                    default:
-                        Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
-                        Pause();
-                        break;
+                    case "1": ShowAbout(); Pause(); break;
+                    case "2": ShowCostTabulation(); Pause(); break;
+                    case "3": ShowListeningStatsTable(); Pause(); break;
+                    case "0": running = false; Console.WriteLine("Роботу завершено. До побачення!"); break;
+                    default: Console.WriteLine("Немає такого пункту. Спробуйте ще раз."); Pause(); break;
                 }
             }
+        }
+
+        static void ShowMenu()
+        {
+            Console.WriteLine("=== Музична колекція ===");
+            Console.WriteLine("1 - довідка про програму та сутність");
+            Console.WriteLine("2 - розрахунок вартості треків (табулювання)");
+            Console.WriteLine("3 - статистика прослуховувань за жанрами та днями (таблиця)");
+            Console.WriteLine("0 - вихід");
+            Console.Write("Ваш вибір: ");
         }
 
         static void ShowAbout()
@@ -145,7 +134,7 @@ namespace MusicCollection
 
         static void Pause()
         {
-            Console.WriteLine("\nНатисніть будь-якую клавішу...");
+            Console.WriteLine("\nНатисніть будь-яку клавішу...");
             Console.ReadKey(true);
             Console.Clear();
         }
