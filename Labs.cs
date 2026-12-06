@@ -43,14 +43,18 @@ namespace MusicCollection
                         Pause();
                         break;
                     case "3":
-                        ShowAbout();
+                        SeedSampleTracks(ids, titles, artists, albums, genres, releaseYears, durationSecs, prices, isFavorites, ref count, ref nextId, Capacity);
                         Pause();
                         break;
                     case "4":
-                        HandleTabulation();
+                        ShowAbout();
                         Pause();
                         break;
                     case "5":
+                        HandleTabulation();
+                        Pause();
+                        break;
+                    case "6":
                         HandleListeningStats();
                         Pause();
                         break;
@@ -71,9 +75,10 @@ namespace MusicCollection
             Console.WriteLine("=== Музична колекція ===");
             Console.WriteLine("1 - показати всі треки колекції");
             Console.WriteLine("2 - додати музичний трек");
-            Console.WriteLine("3 - довідка про програму та сутність");
-            Console.WriteLine("4 - розрахунок вартості треків (табулювання)");
-            Console.WriteLine("5 - статистика прослуховувань за жанрами та днями");
+            Console.WriteLine("3 - заповнити тестовими треками (6 записів)");
+            Console.WriteLine("4 - довідка про програму та сутність");
+            Console.WriteLine("5 - розрахунок вартості треків (табулювання)");
+            Console.WriteLine("6 - статистика прослуховувань за жанрами та днями");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -142,6 +147,41 @@ namespace MusicCollection
             }
         }
 
+        static void AppendTrackRecord(
+            int[] ids,
+            string[] titles,
+            string[] artists,
+            string[] albums,
+            string[] genres,
+            int[] releaseYears,
+            int[] durationSecs,
+            double[] prices,
+            bool[] isFavorites,
+            ref int count,
+            ref int nextId,
+            string title,
+            string artist,
+            string album,
+            string genre,
+            int year,
+            int duration,
+            double price,
+            bool favorite)
+        {
+            ids[count] = nextId;
+            titles[count] = title;
+            artists[count] = artist;
+            albums[count] = album;
+            genres[count] = genre;
+            releaseYears[count] = year;
+            durationSecs[count] = duration;
+            prices[count] = price;
+            isFavorites[count] = favorite;
+
+            count++;
+            nextId++;
+        }
+
         static void AddTrack(
             int[] ids,
             string[] titles,
@@ -172,20 +212,48 @@ namespace MusicCollection
             double price = ReadDouble("Вартість треку в грн (0-10000): ", 0, 10000);
             bool favorite = ReadBool("Додати до улюблених? (так/ні): ");
 
-            ids[count] = nextId;
-            titles[count] = title;
-            artists[count] = artist;
-            albums[count] = album;
-            genres[count] = genre;
-            releaseYears[count] = year;
-            durationSecs[count] = duration;
-            prices[count] = price;
-            isFavorites[count] = favorite;
-
-            count++;
-            nextId++;
+            AppendTrackRecord(
+                ids, titles, artists, albums, genres, releaseYears, durationSecs, prices, isFavorites,
+                ref count, ref nextId, title, artist, album, genre, year, duration, price, favorite);
 
             Console.WriteLine($"\nТрек №{ids[count - 1]} «{title}» успішно додано до колекції.");
+        }
+
+        static void SeedSampleTracks(
+            int[] ids,
+            string[] titles,
+            string[] artists,
+            string[] albums,
+            string[] genres,
+            int[] releaseYears,
+            int[] durationSecs,
+            double[] prices,
+            bool[] isFavorites,
+            ref int count,
+            ref int nextId,
+            int capacity)
+        {
+            int samplesCount = 6;
+            if (count + samplesCount > capacity)
+            {
+                Console.WriteLine("Недостатньо вільного місця у сховищі для додавання тестового набору.");
+                return;
+            }
+
+            AppendTrackRecord(ids, titles, artists, albums, genres, releaseYears, durationSecs, prices, isFavorites,
+                ref count, ref nextId, "Обійми", "Океан Ельзи", "Земля", "Рок", 2013, 224, 45.00, true);
+            AppendTrackRecord(ids, titles, artists, albums, genres, releaseYears, durationSecs, prices, isFavorites,
+                ref count, ref nextId, "Шум", "Go_A", "Шум", "Фолк-електро", 2021, 173, 38.50, true);
+            AppendTrackRecord(ids, titles, artists, albums, genres, releaseYears, durationSecs, prices, isFavorites,
+                ref count, ref nextId, "Стефанія", "Kalush Orchestra", "Йо-Йо", "Хіп-хоп", 2022, 179, 42.00, false);
+            AppendTrackRecord(ids, titles, artists, albums, genres, releaseYears, durationSecs, prices, isFavorites,
+                ref count, ref nextId, "Тримай", "Христина Соловій", "Жива вода", "Інді-поп", 2015, 208, 35.00, true);
+            AppendTrackRecord(ids, titles, artists, albums, genres, releaseYears, durationSecs, prices, isFavorites,
+                ref count, ref nextId, "Кобза", "Тартак", "Система нервів", "Реп-рок", 2003, 246, 30.00, false);
+            AppendTrackRecord(ids, titles, artists, albums, genres, releaseYears, durationSecs, prices, isFavorites,
+                ref count, ref nextId, "Пливе човен", "Один в каное", "Один в каное", "Інді-фолк", 2016, 195, 40.00, true);
+
+            Console.WriteLine($"Успішно додано {samplesCount} тестових треків. Усього записів: {count}.");
         }
 
         static string FormatDuration(int totalSeconds)
