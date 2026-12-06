@@ -256,6 +256,53 @@ namespace MusicCollection
             Console.WriteLine($"Успішно додано {samplesCount} тестових треків. Усього записів: {count}.");
         }
 
+        static double CalculateTotalCollectionPrice(double[] prices, int count)
+        {
+            if (count == 0)
+            {
+                return 0;
+            }
+
+            double total = 0;
+            for (int i = 0; i < count; i++)
+            {
+                total += prices[i];
+            }
+            return total;
+        }
+
+        static double CalculateAverageTrackPrice(double[] prices, int count)
+        {
+            if (count == 0)
+            {
+                return 0;
+            }
+            return CalculateTotalCollectionPrice(prices, count) / count;
+        }
+
+        static int CalculateTotalDurationSeconds(int[] durationSecs, int count)
+        {
+            int total = 0;
+            for (int i = 0; i < count; i++)
+            {
+                total += durationSecs[i];
+            }
+            return total;
+        }
+
+        static int CountFavoriteTracks(bool[] isFavorites, int count)
+        {
+            int favorites = 0;
+            for (int i = 0; i < count; i++)
+            {
+                if (isFavorites[i])
+                {
+                    favorites++;
+                }
+            }
+            return favorites;
+        }
+
         static string FormatDuration(int totalSeconds)
         {
             int minutes = totalSeconds / 60;
@@ -295,7 +342,15 @@ namespace MusicCollection
             }
 
             Console.WriteLine(new string('-', 126));
-            Console.WriteLine($"Усього записів у колекції: {count} із {ids.Length}.");
+
+            double totalPrice = CalculateTotalCollectionPrice(prices, count);
+            double avgPrice = CalculateAverageTrackPrice(prices, count);
+            int totalSeconds = CalculateTotalDurationSeconds(durationSecs, count);
+            int favoritesCount = CountFavoriteTracks(isFavorites, count);
+
+            Console.WriteLine($"Записів у колекції: {count} із {ids.Length} (улюблених: {favoritesCount})");
+            Console.WriteLine($"Загальна тривалість колекції: {FormatDuration(totalSeconds)} ({totalSeconds} сек)");
+            Console.WriteLine($"Загальна вартість колекції: {totalPrice:F2} грн (середня ціна треку: {avgPrice:F2} грн)");
         }
 
         static void ShowAbout()
