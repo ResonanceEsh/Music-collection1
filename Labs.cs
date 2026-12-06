@@ -10,6 +10,10 @@ namespace MusicCollection
             Console.OutputEncoding = Encoding.UTF8;
             Console.InputEncoding = Encoding.UTF8;
 
+            const int capacity = 100;
+            double[] trackPrices = new double[capacity];
+            int count = 0;
+
             bool running = true;
 
             while (running)
@@ -23,6 +27,16 @@ namespace MusicCollection
                     case "1": ShowAbout(); Pause(); break;
                     case "2": HandleTabulation(); Pause(); break;
                     case "3": HandleListeningStats(); Pause(); break;
+                    case "4":
+                        double newPrice = ReadDouble("Введіть вартість треку (грн, 0-10000): ", 0, 10000);
+                        AddTrackPrice(trackPrices, ref count, newPrice, capacity);
+                        Console.WriteLine($"Поточна кількість записів у сховищі: {count}");
+                        Pause();
+                        break;
+                    case "5":
+                        PrintTrackPricesTable(trackPrices, count);
+                        Pause();
+                        break;
                     case "0": running = false; Console.WriteLine("Роботу завершено. До побачення!"); break;
                     default: Console.WriteLine("Немає такого пункту. Спробуйте ще раз."); Pause(); break;
                 }
@@ -35,6 +49,8 @@ namespace MusicCollection
             Console.WriteLine("1 - довідка про програму та сутність");
             Console.WriteLine("2 - розрахунок вартості треків (табулювання)");
             Console.WriteLine("3 - статистика прослуховувань за жанрами та днями (таблиця)");
+            Console.WriteLine("4 - додати вартість треку до сховища");
+            Console.WriteLine("5 - показати всі вартості треків");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -64,6 +80,36 @@ namespace MusicCollection
                     return value;
                 }
                 Console.WriteLine($"Помилка: введіть число від {min} до {max}.");
+            }
+        }
+
+        static void AddTrackPrice(double[] prices, ref int count, double newPrice, int capacity)
+        {
+            if (count >= capacity)
+            {
+                Console.WriteLine("Сховище заповнене. Додати новий запис неможливо.");
+                return;
+            }
+            prices[count] = newPrice;
+            count++;
+            Console.WriteLine("Вартість треку успішно додано.");
+        }
+
+        static void PrintTrackPricesTable(double[] prices, int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Список вартостей треків порожній.");
+                return;
+            }
+
+            Console.WriteLine("=== Вартості треків у колекції ===");
+            Console.WriteLine($"{"№",-6} | {"Вартість (грн)",16}");
+            Console.WriteLine(new string('-', 25));
+
+            for (int i = 0; i < count; i++)
+            {
+                Console.WriteLine($"{i + 1,-6} | {prices[i],16:F2}");
             }
         }
 
