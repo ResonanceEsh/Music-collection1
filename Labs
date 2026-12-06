@@ -27,7 +27,7 @@ namespace MusicCollection
                 switch (choice)
                 {
                     case "1":
-                        Console.WriteLine("Поки не зроблено.");
+                        ShowAbout();
                         Pause();
                         break;
                     case "2":
@@ -48,6 +48,24 @@ namespace MusicCollection
                         break;
                 }
             }
+        }
+
+        static void ShowAbout()
+        {
+            Console.WriteLine("=== Довідка про застосунок ===");
+            Console.WriteLine("Тема проєкту: №7 — Музична колекція");
+            Console.WriteLine("Головна сутність: Музичний трек");
+            Console.WriteLine("Місткість сховища: 100 записів");
+            Console.WriteLine("Підсумкова величина: загальна тривалість та вартість колекції\n");
+            Console.WriteLine("Поля запису (8 полів):");
+            Console.WriteLine(" 1. Номер запису (int) — призначається автоматично");
+            Console.WriteLine(" 2. Назва треку (string)");
+            Console.WriteLine(" 3. Виконавець / гурт (string)");
+            Console.WriteLine(" 4. Альбом (string)");
+            Console.WriteLine(" 5. Жанр (string)");
+            Console.WriteLine(" 6. Рік випуску (int)");
+            Console.WriteLine(" 7. Тривалість у секундах (int)");
+            Console.WriteLine(" 8. Вартість треку в грн (double)");
         }
 
         static void Pause()
