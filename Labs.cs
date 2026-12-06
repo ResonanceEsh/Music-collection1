@@ -46,6 +46,10 @@ namespace MusicCollection
                         RemoveAt(trackPrices, ref count, removeNumber - 1);
                         Pause();
                         break;
+                    case "8":
+                        RunPassingDemo();
+                        Pause();
+                        break;
                     case "0": running = false; Console.WriteLine("Роботу завершено. До побачення!"); break;
                     default: Console.WriteLine("Немає такого пункту. Спробуйте ще раз."); Pause(); break;
                 }
@@ -62,6 +66,7 @@ namespace MusicCollection
             Console.WriteLine("5 - показати всі вартості треків");
             Console.WriteLine("6 - показати статистику вартості колекції");
             Console.WriteLine("7 - видалити запис за номером");
+            Console.WriteLine("8 - дослід: передавання за значенням і за посиланням");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -188,6 +193,31 @@ namespace MusicCollection
             Console.WriteLine($"Загальна вартість: {totalSum:F2} грн");
             Console.WriteLine($"Середня вартість: {avgPrice:F2} грн");
             Console.WriteLine($"Найдорожчий трек: №{maxNumber} ({maxPrice:F2} грн)");
+        }
+
+        static void TryModifyIntByValue(int number)
+        {
+            number += 100;
+        }
+
+        static void ModifyArrayElement(double[] array)
+        {
+            if (array.Length > 0)
+            {
+                array[0] += 100;
+            }
+        }
+
+        static void RunPassingDemo()
+        {
+            Console.WriteLine("=== Дослід: значимий і посилальний типи ===");
+            int singlePrice = 50;
+            double[] demoPrices = { 50.0, 75.0 };
+
+            Console.WriteLine($"До виклику: singlePrice = {singlePrice}, demoPrices[0] = {demoPrices[0]:F2}");
+            TryModifyIntByValue(singlePrice);
+            ModifyArrayElement(demoPrices);
+            Console.WriteLine($"Після виклику: singlePrice = {singlePrice}, demoPrices[0] = {demoPrices[0]:F2}");
         }
 
         static void ShowAbout()
