@@ -135,6 +135,14 @@ namespace MusicCollection
             return result;
         }
 
+        static string Fit(string value, int width)
+        {
+            if (value == null) value = "";
+            if (value.Length <= width) return value.PadRight(width);
+            if (width <= 1) return value.Substring(0, width);
+            return value.Substring(0, width - 1) + "…";
+        }
+
         static int CountLetters(string value)
         {
             int letters = 0;
@@ -312,7 +320,7 @@ namespace MusicCollection
             double[] colTotals = new double[cols];
             double sumOfRowTotals = 0;
 
-            Console.Write($"{"Жанр \\ Період",-18}");
+            Console.Write(Fit("Жанр \\ Період", 18));
             for (int j = 0; j < cols; j++) Console.Write($" | {periodHeaders[j],11}");
             Console.WriteLine($" | {"Разом",12}");
             Console.WriteLine(new string('-', 18 + cols * 14 + 15));
@@ -320,7 +328,7 @@ namespace MusicCollection
             for (int i = 0; i < rows; i++)
             {
                 double rowTotal = 0;
-                Console.Write($"{genreNames[i],-18}");
+                Console.Write(Fit(genreNames[i], 18));
                 for (int j = 0; j < cols; j++)
                 {
                     double cellValue = grid[i, j];
@@ -333,7 +341,7 @@ namespace MusicCollection
             }
 
             Console.WriteLine(new string('-', 18 + cols * 14 + 15));
-            Console.Write($"{"Разом",-18}");
+            Console.Write(Fit("Разом", 18));
             for (int j = 0; j < cols; j++)
                 Console.Write(sumPrices ? $" | {colTotals[j],11:F2}" : $" | {(int)colTotals[j],11}");
             Console.WriteLine(sumPrices ? $" | {sumOfRowTotals,12:F2}" : $" | {(int)sumOfRowTotals,12}");
@@ -371,12 +379,12 @@ namespace MusicCollection
         static void PrintAllGenres(int[] genreIds, string[] genreNames, bool[] genreActive, int genreCount, bool onlyActive)
         {
             if (genreCount == 0) { Console.WriteLine("Довідник жанрів порожній."); return; }
-            Console.WriteLine($"{"Код",-6} | {"Назва жанру",-22} | {"Статус",12}");
+            Console.WriteLine($"{"Код",-6} | {Fit("Назва жанру", 22)} | {"Статус",12}");
             Console.WriteLine(new string('-', 46));
             for (int i = 0; i < genreCount; i++)
             {
                 if (onlyActive && !genreActive[i]) continue;
-                Console.WriteLine($"{genreIds[i],-6} | {genreNames[i],-22} | {(genreActive[i] ? "активний" : "вимкнено"),12}");
+                Console.WriteLine($"{genreIds[i],-6} | {Fit(genreNames[i], 22)} | {(genreActive[i] ? "активний" : "вимкнено"),12}");
             }
         }
 
@@ -507,13 +515,13 @@ namespace MusicCollection
 
         static void PrintTableHeader()
         {
-            Console.WriteLine($"{"№",-4} | {"Назва треку",-22} | {"Виконавець",-18} | {"Альбом",-18} | {"Жанр",-14} | {"Рік",5} | {"Час",6} | {"Ціна (грн)",11} | {"Улюб.",6}");
+            Console.WriteLine($"{"№",-4} | {Fit("Назва треку", 22)} | {Fit("Виконавець", 18)} | {Fit("Альбом", 18)} | {Fit("Жанр", 14)} | {"Рік",5} | {"Час",6} | {"Ціна (грн)",11} | {"Улюб.",6}");
             Console.WriteLine(new string('-', 128));
         }
 
         static void PrintTrackRow(int id, string title, string artist, string album, string genreName, int year, int durationSec, double price, bool isFavorite)
         {
-            Console.WriteLine($"{id,-4} | {title,-22} | {artist,-18} | {album,-18} | {genreName,-14} | {year,5} | {FormatDuration(durationSec),6} | {price,11:F2} | {(isFavorite ? "так" : "ні"),6}");
+            Console.WriteLine($"{id,-4} | {Fit(title, 22)} | {Fit(artist, 18)} | {Fit(album, 18)} | {Fit(genreName, 14)} | {year,5} | {FormatDuration(durationSec),6} | {price,11:F2} | {(isFavorite ? "так" : "ні"),6}");
         }
 
         static void HandleSearchMenu(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int[] releaseYears, int[] durationSecs, double[] prices, bool[] isFavorites, int count, int[] genreIds, string[] genreNames, int genreCount)
@@ -646,7 +654,7 @@ namespace MusicCollection
             Console.WriteLine($"x = {x}, arr[0] = {arr[0]:F2}");
         }
 
-        static void ShowAbout() => Console.WriteLine("Тема №7 — Музична колекція (Лабораторна робота №13, крок 2).");
+        static void ShowAbout() => Console.WriteLine("Тема №7 — Музична колекція (Лабораторна робота №13, крок 3).");
 
         static void HandleTabulation()
         {
