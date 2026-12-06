@@ -1,725 +1,628 @@
 using System;
 using System.Text;
 
-namespace MusicCollection
+class Program
 {
-    internal class Program
+    const int TrackCapacity = 100;
+    const int GenreCapacity = 20;
+
+    static void Main()
     {
-        static void Main(string[] args)
+        Console.OutputEncoding = Encoding.UTF8;
+        Console.InputEncoding = Encoding.UTF8;
+
+        int[] genreIds = new int[GenreCapacity];
+        string[] genreNames = new string[GenreCapacity];
+        bool[] genreActive = new bool[GenreCapacity];
+        int genreCount = 0;
+        int nextGenreId = 1;
+
+        int[] trackIds = new int[TrackCapacity];
+        string[] titles = new string[TrackCapacity];
+        string[] artists = new string[TrackCapacity];
+        string[] albums = new string[TrackCapacity];
+        int[] trackGenreIds = new int[TrackCapacity];
+        int[] releaseYears = new int[TrackCapacity];
+        int[] durationsSec = new int[TrackCapacity];
+        double[] prices = new double[TrackCapacity];
+        bool[] isFavorite = new bool[TrackCapacity];
+        int trackCount = 0;
+        int nextTrackId = 1;
+
+        SeedGenres(genreIds, genreNames, genreActive, ref genreCount, ref nextGenreId);
+        SeedTracks(trackIds, titles, artists, albums, trackGenreIds, releaseYears,
+            durationsSec, prices, isFavorite, ref trackCount, ref nextTrackId);
+
+        while (true)
         {
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.InputEncoding = Encoding.UTF8;
+            Console.WriteLine("\n==========================================");
+            Console.WriteLine("   МУЗИЧНА КОЛЕКЦІЯ");
+            Console.WriteLine("==========================================");
+            Console.WriteLine("1. Переглянути всі музичні треки");
+            Console.WriteLine("2. Пошук треків за текстом (без регістру)");
+            Console.WriteLine("3. Зведена таблиця (жанри × роки випуску)");
+            Console.WriteLine("4. Додати новий трек");
+            Console.WriteLine("5. Редагувати трек");
+            Console.WriteLine("6. Видалити трек");
+            Console.WriteLine("7. Керування довідником жанрів");
+            Console.WriteLine("8. Дослід кодів символів (Unicode / UTF-8)");
+            Console.WriteLine("0. Вихід");
 
-            const int GenreCapacity = 20;
-            int[] genreIds = new int[GenreCapacity];
-            string[] genreNames = new string[GenreCapacity];
-            bool[] genreActive = new bool[GenreCapacity];
-            int genreCount = 0;
-            int nextGenreId = 1;
+            int choice = ReadInt("Оберіть дію: ", 0, 8);
+            if (choice == 0) break;
 
-            const int Capacity = 100;
-            int[] ids = new int[Capacity];
-            string[] titles = new string[Capacity];
-            string[] artists = new string[Capacity];
-            string[] albums = new string[Capacity];
-            int[] trackGenreIds = new int[Capacity];
-            int[] releaseYears = new int[Capacity];
-            int[] durationSecs = new int[Capacity];
-            double[] prices = new double[Capacity];
-            bool[] isFavorites = new bool[Capacity];
-
-            int count = 0;
-            int nextId = 1;
-            bool running = true;
-
-            while (running)
+            switch (choice)
             {
-                ShowMenu();
-                string choice = Normalize(Console.ReadLine());
-                Console.WriteLine();
-
-                switch (choice)
-                {
-                    case "1":
-                        PrintAllTracks(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites, count, genreIds, genreNames, genreCount);
-                        Pause();
-                        break;
-                    case "2":
-                        AddTrack(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites, ref count, ref nextId, Capacity, genreIds, genreNames, genreActive, genreCount);
-                        Pause();
-                        break;
-                    case "3":
-                        HandleSearchMenu(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites, count, genreIds, genreNames, genreCount);
-                        Pause();
-                        break;
-                    case "4":
-                        EditTrack(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites, count, genreIds, genreNames, genreActive, genreCount);
-                        Pause();
-                        break;
-                    case "5":
-                        DeleteTrack(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites, ref count);
-                        Pause();
-                        break;
-                    case "6":
-                        HandlePivotTableMenu(trackGenreIds, releaseYears, prices, count, genreIds, genreNames, genreCount);
-                        Pause();
-                        break;
-                    case "7":
-                        HandleGenreDirectoryMenu(genreIds, genreNames, genreActive, ref genreCount, ref nextGenreId, GenreCapacity);
-                        Pause();
-                        break;
-                    case "8":
-                        ShowCollectionSummary(ids, durationSecs, prices, isFavorites, count);
-                        Pause();
-                        break;
-                    case "9":
-                        SeedSampleTracks(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites, ref count, ref nextId, Capacity, genreIds, genreNames, genreActive, ref genreCount, ref nextGenreId, GenreCapacity);
-                        Pause();
-                        break;
-                    case "10":
-                        ShowAbout();
-                        Pause();
-                        break;
-                    case "11":
-                        HandleTabulation();
-                        Pause();
-                        break;
-                    case "12":
-                        HandleListeningStats();
-                        Pause();
-                        break;
-                    case "13":
-                        RunPassingDemo();
-                        Pause();
-                        break;
-                    case "0":
-                        running = false;
-                        Console.WriteLine("Роботу завершено. До побачення!");
-                        break;
-                    default:
-                        Console.WriteLine("Немає такого пункту. Спробуйте ще раз.");
-                        Pause();
-                        break;
-                }
+                case 1:
+                    PrintAllTracks(trackIds, titles, artists, albums, trackGenreIds,
+                        releaseYears, durationsSec, prices, isFavorite, trackCount,
+                        genreIds, genreNames, genreCount);
+                    break;
+                case 2:
+                    SearchTracks(trackIds, titles, artists, albums, trackGenreIds,
+                        releaseYears, durationsSec, prices, isFavorite, trackCount,
+                        genreIds, genreNames, genreCount);
+                    break;
+                case 3:
+                    ShowPivotReport(trackGenreIds, releaseYears, prices, trackCount,
+                        genreIds, genreNames, genreCount);
+                    break;
+                case 4:
+                    AddTrack(trackIds, titles, artists, albums, trackGenreIds,
+                        releaseYears, durationsSec, prices, isFavorite, ref trackCount, ref nextTrackId,
+                        genreIds, genreNames, genreActive, genreCount);
+                    break;
+                case 5:
+                    EditTrack(trackIds, titles, artists, albums, trackGenreIds,
+                        releaseYears, durationsSec, prices, isFavorite, trackCount,
+                        genreIds, genreNames, genreActive, genreCount);
+                    break;
+                case 6:
+                    DeleteTrack(trackIds, titles, artists, albums, trackGenreIds,
+                        releaseYears, durationsSec, prices, isFavorite, ref trackCount);
+                    break;
+                case 7:
+                    ManageGenres(genreIds, genreNames, genreActive, ref genreCount, ref nextGenreId);
+                    break;
+                case 8:
+                    RunEncodingExperiment();
+                    break;
             }
         }
+    }
 
-        static void ShowMenu()
+    static void RunEncodingExperiment()
+    {
+        Console.WriteLine("\n=== Дослід кодів символів у Unicode та байтів у UTF-8 ===");
+        Console.Write("Введіть рядок для аналізу: ");
+        string text = Console.ReadLine() ?? "";
+
+        if (text.Length == 0)
         {
-            Console.WriteLine("=== Музична колекція ===");
-            Console.WriteLine("1  - показати всі треки колекції");
-            Console.WriteLine("2  - додати музичний трек");
-            Console.WriteLine("3  - знайти треки за умовою");
-            Console.WriteLine("4  - змінити запис за номером");
-            Console.WriteLine("5  - видалити запис за номером");
-            Console.WriteLine("6  - зведена таблиця (жанри / періоди випуску)");
-            Console.WriteLine("7  - довідник музичних жанрів");
-            Console.WriteLine("8  - підсумки музичної колекції");
-            Console.WriteLine("9  - заповнити тестовими даними (жанри та 6 треків)");
-            Console.WriteLine("10 - довідка про програму та сутність");
-            Console.WriteLine("11 - розрахунок вартості треків (табулювання)");
-            Console.WriteLine("12 - статистика прослуховувань за жанрами та днями");
-            Console.WriteLine("13 - дослід: передавання за значенням і за посиланням");
-            Console.WriteLine("0  - вихід");
-            Console.Write("Ваш вибір: ");
+            Console.WriteLine("Рядок порожній (0 символів, 0 байтів).");
+            return;
         }
 
-        static string Normalize(string input)
+        Console.WriteLine("\nІндекс | Символ | Код (int) | Код (Hex) | Байтів у UTF-8");
+        Console.WriteLine("----------------------------------------------------------");
+
+        for (int i = 0; i < text.Length; i++)
         {
-            if (input == null) return "";
-            string result = input.Trim();
-            while (result.Contains("  "))
+            char c = text[i];
+            int code = (int)c;
+            int utf8Bytes = Encoding.UTF8.GetByteCount(c.ToString());
+            string displayChar = char.IsControl(c) ? "\\ctrl" : (c == ' ' ? "' '" : c.ToString());
+            Console.WriteLine($"{i,-6} | {displayChar,-6} | {code,-9} | U+{code:X4}    | {utf8Bytes}");
+        }
+
+        int totalBytes = Encoding.UTF8.GetByteCount(text);
+        Console.WriteLine("----------------------------------------------------------");
+        Console.WriteLine($"Підсумок: {text.Length} char (UTF-16), {totalBytes} байтів у UTF-8.");
+    }
+
+    static string Normalize(string input)
+    {
+        if (input == null) return "";
+        string result = input.Trim();
+        while (result.Contains("  "))
+        {
+            result = result.Replace("  ", " ");
+        }
+        return result;
+    }
+
+    static string Fit(string value, int width)
+    {
+        if (value == null) value = "";
+        if (value.Length <= width) return value.PadRight(width);
+        if (width <= 1) return value.Substring(0, width);
+        return value.Substring(0, width - 1) + "…";
+    }
+
+    static int CountLetters(string value)
+    {
+        int letters = 0;
+        for (int i = 0; i < value.Length; i++)
+        {
+            if (char.IsLetter(value[i])) letters++;
+        }
+        return letters;
+    }
+
+    static bool IsValidArtistName(string value)
+    {
+        if (CountLetters(value) < 2) return false;
+        for (int i = 0; i < value.Length; i++)
+        {
+            char c = value[i];
+            if (!char.IsLetter(c) && c != ' ' && c != '-' && c != '\'' && c != '’')
+                return false;
+        }
+        return true;
+    }
+
+    static bool MatchesText(string field, string query, bool startsWithOnly)
+    {
+        if (string.IsNullOrEmpty(field)) return false;
+        return startsWithOnly
+            ? field.StartsWith(query, StringComparison.OrdinalIgnoreCase)
+            : field.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+    }
+
+    static string ReadValidatedText(string prompt, int minLen, int maxLen, bool requireLetters = true)
+    {
+        while (true)
+        {
+            Console.Write(prompt);
+            string value = Normalize(Console.ReadLine() ?? "");
+            if (value.Length < minLen || value.Length > maxLen)
             {
-                result = result.Replace("  ", " ");
+                Console.WriteLine($"Помилка: довжина має бути від {minLen} до {maxLen} символів.");
+                continue;
             }
-            return result;
-        }
-
-        static string Fit(string value, int width)
-        {
-            if (value == null) value = "";
-            if (value.Length <= width) return value.PadRight(width);
-            if (width <= 1) return value.Substring(0, width);
-            return value.Substring(0, width - 1) + "…";
-        }
-
-        static int CountLetters(string value)
-        {
-            int letters = 0;
-            for (int i = 0; i < value.Length; i++)
+            if (requireLetters && CountLetters(value) < 2)
             {
-                if (char.IsLetter(value[i])) letters++;
+                Console.WriteLine("Помилка: текст повинен містити щонайменше 2 літери.");
+                continue;
             }
-            return letters;
+            return value;
         }
+    }
 
-        static bool HasMinLetters(string value, int minLetters) => CountLetters(value) >= minLetters;
-
-        static bool IsValidArtistName(string value)
+    static string ReadArtistName(string prompt, int minLen, int maxLen)
+    {
+        while (true)
         {
-            if (CountLetters(value) < 2) return false;
-            for (int i = 0; i < value.Length; i++)
+            Console.Write(prompt);
+            string value = Normalize(Console.ReadLine() ?? "");
+            if (value.Length < minLen || value.Length > maxLen)
             {
-                char c = value[i];
-                if (!char.IsLetter(c) && c != ' ' && c != '-' && c != '\'' && c != '’') return false;
+                Console.WriteLine($"Помилка: довжина має бути від {minLen} до {maxLen} символів.");
+                continue;
             }
-            return true;
-        }
-
-        static string ReadNormalizedText(string prompt, int minLength, int maxLength, bool strictArtistCheck)
-        {
-            while (true)
+            if (!IsValidArtistName(value))
             {
-                Console.Write(prompt);
-                string value = Normalize(Console.ReadLine());
-                if (value.Length < minLength || value.Length > maxLength)
-                {
-                    Console.WriteLine($"Помилка: довжина має бути від {minLength} до {maxLength} символів.");
-                    continue;
-                }
-                if (strictArtistCheck && !IsValidArtistName(value))
-                {
-                    Console.WriteLine("Помилка: виконавець має містити щонайменше 2 літери (лише літери, пробіли, дефіси та апострофи).");
-                    continue;
-                }
-                if (!strictArtistCheck && !HasMinLetters(value, 2))
-                {
-                    Console.WriteLine("Помилка: поле повинно містити щонайменше 2 літери.");
-                    continue;
-                }
-                return value;
+                Console.WriteLine("Помилка: дозволені лише літери, пробіли, дефіс і апостроф (мін. 2 літери).");
+                continue;
             }
+            return value;
         }
+    }
 
-        static string ReadOptionalNormalizedText(string prompt, string currentValue, int minLength, int maxLength, bool strictArtistCheck)
+    static int ReadInt(string prompt, int min, int max)
+    {
+        while (true)
         {
-            while (true)
-            {
-                Console.Write($"{prompt} [{currentValue}]: ");
-                string raw = Console.ReadLine();
-                if (string.IsNullOrWhiteSpace(raw)) return currentValue;
-
-                string value = Normalize(raw);
-                if (value.Length < minLength || value.Length > maxLength)
-                {
-                    Console.WriteLine($"Помилка: довжина має бути від {minLength} до {maxLength} символів.");
-                    continue;
-                }
-                if (strictArtistCheck && !IsValidArtistName(value))
-                {
-                    Console.WriteLine("Помилка: виконавець має містити щонайменше 2 літери (лише літери, пробіли, дефіси та апострофи).");
-                    continue;
-                }
-                if (!strictArtistCheck && !HasMinLetters(value, 2))
-                {
-                    Console.WriteLine("Помилка: поле повинно містити щонайменше 2 літери.");
-                    continue;
-                }
-                return value;
-            }
+            Console.Write(prompt);
+            if (int.TryParse(Console.ReadLine(), out int val) && val >= min && val <= max)
+                return val;
+            Console.WriteLine($"Помилка: введіть ціле число від {min} до {max}.");
         }
+    }
 
-        static int ReadInt(string prompt, int min, int max)
+    static double ReadDouble(string prompt, double min, double max)
+    {
+        while (true)
         {
-            while (true)
-            {
-                Console.Write(prompt);
-                if (int.TryParse(Normalize(Console.ReadLine()), out int value) && value >= min && value <= max) return value;
-                Console.WriteLine($"Помилка: введіть ціле число від {min} до {max}.");
-            }
+            Console.Write(prompt);
+            string raw = (Console.ReadLine() ?? "").Replace(',', '.');
+            if (double.TryParse(raw, System.Globalization.NumberStyles.Any,
+                System.Globalization.CultureInfo.InvariantCulture, out double val) && val >= min && val <= max)
+                return val;
+            Console.WriteLine($"Помилка: введіть число від {min} до {max}.");
         }
+    }
 
-        static double ReadDouble(string prompt, double min, double max)
+    static bool ReadYesNo(string prompt)
+    {
+        while (true)
         {
-            while (true)
-            {
-                Console.Write(prompt);
-                if (double.TryParse(Normalize(Console.ReadLine()), out double value) && value >= min && value <= max) return value;
-                Console.WriteLine($"Помилка: введіть число від {min} до {max}.");
-            }
+            Console.Write(prompt);
+            string ans = Normalize(Console.ReadLine() ?? "").ToLower();
+            if (ans == "так" || ans == "т" || ans == "yes" || ans == "y" || ans == "1") return true;
+            if (ans == "ні" || ans == "н" || ans == "no" || ans == "n" || ans == "0") return false;
+            Console.WriteLine("Помилка: введіть 'так' або 'ні'.");
         }
+    }
 
-        static bool ReadBool(string prompt)
+    static int FindGenreIndexById(int[] genreIds, int genreCount, int id)
+    {
+        for (int i = 0; i < genreCount; i++)
         {
-            while (true)
-            {
-                Console.Write(prompt);
-                string normalized = Normalize(Console.ReadLine()).ToLower();
-                if (normalized == "так" || normalized == "т" || normalized == "+") return true;
-                if (normalized == "ні" || normalized == "н" || normalized == "-") return false;
-                Console.WriteLine("Помилка: введіть «так» або «ні».");
-            }
+            if (genreIds[i] == id) return i;
         }
+        return -1;
+    }
 
-        static int ReadOptionalInt(string prompt, int currentValue, int min, int max)
+    static string GetGenreName(int[] genreIds, string[] genreNames, int genreCount, int id)
+    {
+        int idx = FindGenreIndexById(genreIds, genreCount, id);
+        return idx >= 0 ? genreNames[idx] : "(невідомий)";
+    }
+
+    static void PrintAllGenres(int[] genreIds, string[] genreNames, bool[] genreActive, int genreCount, bool onlyActive)
+    {
+        Console.WriteLine(onlyActive ? "\n=== Активні жанри ===" : "\n=== Довідник музичних жанрів ===");
+        Console.WriteLine($"{Fit("Код", 6)} | {Fit("Назва жанру", 22)} | Статус");
+        Console.WriteLine(new string('-', 44));
+        for (int i = 0; i < genreCount; i++)
         {
-            while (true)
-            {
-                Console.Write($"{prompt} [{currentValue}]: ");
-                string raw = Console.ReadLine();
-                if (string.IsNullOrWhiteSpace(raw)) return currentValue;
-                if (int.TryParse(Normalize(raw), out int value) && value >= min && value <= max) return value;
-                Console.WriteLine($"Помилка: введіть ціле число від {min} до {max} або натисніть Enter.");
-            }
+            if (onlyActive && !genreActive[i]) continue;
+            string state = genreActive[i] ? "активний" : "вимкнено";
+            Console.WriteLine($"{Fit(genreIds[i].ToString(), 6)} | {Fit(genreNames[i], 22)} | {state}");
         }
+    }
 
-        static double ReadOptionalDouble(string prompt, double currentValue, double min, double max)
+    static int ReadActiveGenreCode(int[] genreIds, string[] genreNames, bool[] genreActive, int genreCount)
+    {
+        PrintAllGenres(genreIds, genreNames, genreActive, genreCount, true);
+        while (true)
         {
-            while (true)
-            {
-                Console.Write($"{prompt} [{currentValue:F2}]: ");
-                string raw = Console.ReadLine();
-                if (string.IsNullOrWhiteSpace(raw)) return currentValue;
-                if (double.TryParse(Normalize(raw), out double value) && value >= min && value <= max) return value;
-                Console.WriteLine($"Помилка: введіть число від {min} до {max} або натисніть Enter.");
-            }
+            int code = ReadInt("Оберіть код активного жанру: ", 1, int.MaxValue);
+            int idx = FindGenreIndexById(genreIds, genreCount, code);
+            if (idx >= 0 && genreActive[idx]) return code;
+            Console.WriteLine("Помилка: код не існує або цей жанр вимкнено.");
         }
+    }
 
-        static bool ReadOptionalBool(string prompt, bool currentValue)
+    static void ManageGenres(int[] genreIds, string[] genreNames, bool[] genreActive,
+        ref int genreCount, ref int nextGenreId)
+    {
+        while (true)
         {
-            string currentText = currentValue ? "так" : "ні";
-            while (true)
-            {
-                Console.Write($"{prompt} [{currentText}]: ");
-                string raw = Console.ReadLine();
-                if (string.IsNullOrWhiteSpace(raw)) return currentValue;
-                string normalized = Normalize(raw).ToLower();
-                if (normalized == "так" || normalized == "т" || normalized == "+") return true;
-                if (normalized == "ні" || normalized == "н" || normalized == "-") return false;
-                Console.WriteLine("Помилка: введіть «так», «ні» або натисніть Enter.");
-            }
-        }
+            Console.WriteLine("\n=== Керування довідником жанрів ===");
+            Console.WriteLine("1. Показати всі жанри");
+            Console.WriteLine("2. Додати новий жанр");
+            Console.WriteLine("3. Увімкнути / вимкнути жанр");
+            Console.WriteLine("0. Повернутися");
 
-        static int GetReleasePeriodIndex(int releaseYear)
-        {
-            if (releaseYear <= 2005) return 0;
-            if (releaseYear <= 2015) return 1;
-            if (releaseYear <= 2020) return 2;
-            return 3;
-        }
+            int ch = ReadInt("Ваш вибір: ", 0, 3);
+            if (ch == 0) break;
 
-        static double[,] BuildPivotGrid(int[] trackGenreIds, int[] releaseYears, double[] prices, int count, int[] genreIds, int genreCount, bool sumPrices)
-        {
-            const int PeriodColumns = 4;
-            double[,] grid = new double[genreCount, PeriodColumns];
-            for (int k = 0; k < count; k++)
-            {
-                int row = FindGenreIndexById(genreIds, genreCount, trackGenreIds[k]);
-                int col = GetReleasePeriodIndex(releaseYears[k]);
-                if (row >= 0 && col >= 0 && col < PeriodColumns)
-                    grid[row, col] += sumPrices ? prices[k] : 1;
-            }
-            return grid;
-        }
-
-        static void PrintPivotTable(double[,] grid, string[] genreNames, bool sumPrices)
-        {
-            string[] periodHeaders = { "до 2005", "2006-2015", "2016-2020", "2021-2026" };
-            int rows = grid.GetLength(0);
-            int cols = grid.GetLength(1);
-            double[] colTotals = new double[cols];
-            double sumOfRowTotals = 0;
-
-            Console.Write(Fit("Жанр \\ Період", 18));
-            for (int j = 0; j < cols; j++) Console.Write($" | {periodHeaders[j],11}");
-            Console.WriteLine($" | {"Разом",12}");
-            Console.WriteLine(new string('-', 18 + cols * 14 + 15));
-
-            for (int i = 0; i < rows; i++)
-            {
-                double rowTotal = 0;
-                Console.Write(Fit(genreNames[i], 18));
-                for (int j = 0; j < cols; j++)
-                {
-                    double cellValue = grid[i, j];
-                    rowTotal += cellValue;
-                    colTotals[j] += cellValue;
-                    Console.Write(sumPrices ? $" | {cellValue,11:F2}" : $" | {(int)cellValue,11}");
-                }
-                sumOfRowTotals += rowTotal;
-                Console.WriteLine(sumPrices ? $" | {rowTotal,12:F2}" : $" | {(int)rowTotal,12}");
-            }
-
-            Console.WriteLine(new string('-', 18 + cols * 14 + 15));
-            Console.Write(Fit("Разом", 18));
-            for (int j = 0; j < cols; j++)
-                Console.Write(sumPrices ? $" | {colTotals[j],11:F2}" : $" | {(int)colTotals[j],11}");
-            Console.WriteLine(sumPrices ? $" | {sumOfRowTotals,12:F2}" : $" | {(int)sumOfRowTotals,12}");
-        }
-
-        static void HandlePivotTableMenu(int[] trackGenreIds, int[] releaseYears, double[] prices, int count, int[] genreIds, string[] genreNames, int genreCount)
-        {
-            if (genreCount == 0 || count == 0) { Console.WriteLine("Недостатньо даних для зведеної таблиці."); return; }
-            Console.WriteLine("1 - кількість треків (шт.) | 2 - вартість треків (грн)");
-            bool sumPrices = ReadInt("Оберіть показник (1 або 2): ", 1, 2) == 2;
-            Console.WriteLine();
-            PrintPivotTable(BuildPivotGrid(trackGenreIds, releaseYears, prices, count, genreIds, genreCount, sumPrices), genreNames, sumPrices);
-        }
-
-        static int FindGenreIndexById(int[] genreIds, int genreCount, int id)
-        {
-            for (int i = 0; i < genreCount; i++)
-                if (genreIds[i] == id) return i;
-            return -1;
-        }
-
-        static string GetGenreName(int[] genreIds, string[] genreNames, int genreCount, int id)
-        {
-            int index = FindGenreIndexById(genreIds, genreCount, id);
-            return index >= 0 ? genreNames[index] : "(невідомий)";
-        }
-
-        static bool HasActiveGenres(bool[] genreActive, int genreCount)
-        {
-            for (int i = 0; i < genreCount; i++)
-                if (genreActive[i]) return true;
-            return false;
-        }
-
-        static void PrintAllGenres(int[] genreIds, string[] genreNames, bool[] genreActive, int genreCount, bool onlyActive)
-        {
-            if (genreCount == 0) { Console.WriteLine("Довідник жанрів порожній."); return; }
-            Console.WriteLine($"{"Код",-6} | {Fit("Назва жанру", 22)} | {"Статус",12}");
-            Console.WriteLine(new string('-', 46));
-            for (int i = 0; i < genreCount; i++)
-            {
-                if (onlyActive && !genreActive[i]) continue;
-                Console.WriteLine($"{genreIds[i],-6} | {Fit(genreNames[i], 22)} | {(genreActive[i] ? "активний" : "вимкнено"),12}");
-            }
-        }
-
-        static bool AppendGenre(int[] genreIds, string[] genreNames, bool[] genreActive, ref int genreCount, ref int nextGenreId, int genreCapacity, string name, out int assignedId)
-        {
-            assignedId = -1;
-            string cleanName = Normalize(name);
-            if (genreCount == genreCapacity || cleanName.Length == 0) return false;
-            for (int i = 0; i < genreCount; i++)
-            {
-                if (string.Equals(genreNames[i], cleanName, StringComparison.OrdinalIgnoreCase))
-                {
-                    assignedId = genreIds[i];
-                    return false;
-                }
-            }
-            genreIds[genreCount] = nextGenreId;
-            genreNames[genreCount] = cleanName;
-            genreActive[genreCount] = true;
-            assignedId = nextGenreId++;
-            genreCount++;
-            return true;
-        }
-
-        static void HandleGenreDirectoryMenu(int[] genreIds, string[] genreNames, bool[] genreActive, ref int genreCount, ref int nextGenreId, int genreCapacity)
-        {
-            Console.WriteLine("1 - переглянути жанри | 2 - додати жанр | 3 - увімкнути/вимкнути жанр");
-            string subChoice = Normalize(Console.ReadLine());
-            Console.WriteLine();
-            if (subChoice == "1") PrintAllGenres(genreIds, genreNames, genreActive, genreCount, false);
-            else if (subChoice == "2")
-            {
-                string name = ReadNormalizedText("Введіть назву нового жанру: ", 2, 30, false);
-                if (AppendGenre(genreIds, genreNames, genreActive, ref genreCount, ref nextGenreId, genreCapacity, name, out int newId))
-                    Console.WriteLine($"Жанр «{name}» додано під кодом {newId}.");
-                else
-                    Console.WriteLine("Такий жанр уже існує або довідник заповнений.");
-            }
-            else if (subChoice == "3")
+            if (ch == 1)
             {
                 PrintAllGenres(genreIds, genreNames, genreActive, genreCount, false);
-                int code = ReadInt("Код жанру: ", 1, int.MaxValue);
+            }
+            else if (ch == 2)
+            {
+                if (genreCount >= GenreCapacity)
+                {
+                    Console.WriteLine("Довідник заповнений.");
+                    continue;
+                }
+                string name = ReadValidatedText("Назва нового жанру (2-30 символів): ", 2, 30);
+                bool exists = false;
+                for (int i = 0; i < genreCount; i++)
+                {
+                    if (string.Equals(genreNames[i], name, StringComparison.OrdinalIgnoreCase))
+                    {
+                        Console.WriteLine($"Такий жанр уже є під кодом {genreIds[i]}.");
+                        exists = true;
+                        break;
+                    }
+                }
+                if (!exists)
+                {
+                    genreIds[genreCount] = nextGenreId++;
+                    genreNames[genreCount] = name;
+                    genreActive[genreCount] = true;
+                    genreCount++;
+                    Console.WriteLine($"Жанр «{name}» додано.");
+                }
+            }
+            else if (ch == 3)
+            {
+                PrintAllGenres(genreIds, genreNames, genreActive, genreCount, false);
+                int code = ReadInt("Введіть код жанру: ", 1, int.MaxValue);
                 int idx = FindGenreIndexById(genreIds, genreCount, code);
-                if (idx >= 0) { genreActive[idx] = !genreActive[idx]; Console.WriteLine($"Статус жанру «{genreNames[idx]}» змінено."); }
-            }
-        }
-
-        static int ReadActiveGenreCode(int[] genreIds, string[] genreNames, bool[] genreActive, int genreCount)
-        {
-            PrintAllGenres(genreIds, genreNames, genreActive, genreCount, true);
-            while (true)
-            {
-                int code = ReadInt("Оберіть код активного жанру: ", 1, int.MaxValue);
-                int index = FindGenreIndexById(genreIds, genreCount, code);
-                if (index >= 0 && genreActive[index]) return code;
-                Console.WriteLine("Помилка: код не існує або жанр вимкнено.");
-            }
-        }
-
-        static int ReadOptionalActiveGenreCode(int[] genreIds, string[] genreNames, bool[] genreActive, int genreCount, int currentGenreId)
-        {
-            PrintAllGenres(genreIds, genreNames, genreActive, genreCount, true);
-            while (true)
-            {
-                Console.Write($"Код жанру [{currentGenreId}] (Enter — без змін): ");
-                string raw = Console.ReadLine();
-                if (string.IsNullOrWhiteSpace(raw)) return currentGenreId;
-                if (int.TryParse(Normalize(raw), out int code))
+                if (idx == -1)
                 {
-                    int index = FindGenreIndexById(genreIds, genreCount, code);
-                    if (index >= 0 && genreActive[index]) return code;
+                    Console.WriteLine("Жанр не знайдено.");
                 }
-                Console.WriteLine("Помилка: введіть код активного жанру або натисніть Enter.");
-            }
-        }
-
-        static int FindIndexById(int[] ids, int count, int id)
-        {
-            for (int i = 0; i < count; i++)
-                if (ids[i] == id) return i;
-            return -1;
-        }
-
-        static void EditTrack(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int[] releaseYears, int[] durationSecs, double[] prices, bool[] isFavorites, int count, int[] genreIds, string[] genreNames, bool[] genreActive, int genreCount)
-        {
-            if (count == 0) { Console.WriteLine("Сховище порожнє."); return; }
-            int id = ReadInt("Введіть номер запису (ID): ", 1, int.MaxValue);
-            int index = FindIndexById(ids, count, id);
-            if (index == -1) { Console.WriteLine($"Запис №{id} не знайдено."); return; }
-
-            titles[index] = ReadOptionalNormalizedText("Назва треку", titles[index], 2, 60, false);
-            artists[index] = ReadOptionalNormalizedText("Виконавець / гурт", artists[index], 2, 45, true);
-            albums[index] = ReadOptionalNormalizedText("Альбом", albums[index], 2, 45, false);
-            if (HasActiveGenres(genreActive, genreCount))
-                trackGenreIds[index] = ReadOptionalActiveGenreCode(genreIds, genreNames, genreActive, genreCount, trackGenreIds[index]);
-            releaseYears[index] = ReadOptionalInt("Рік випуску (1900-2026)", releaseYears[index], 1900, 2026);
-            durationSecs[index] = ReadOptionalInt("Тривалість у сек (10-3600)", durationSecs[index], 10, 3600);
-            prices[index] = ReadOptionalDouble("Вартість в грн (0-10000)", prices[index], 0, 10000);
-            isFavorites[index] = ReadOptionalBool("Улюблений (так/ні)", isFavorites[index]);
-            Console.WriteLine($"Запис №{ids[index]} оновлено.");
-        }
-
-        static void DeleteTrack(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int[] releaseYears, int[] durationSecs, double[] prices, bool[] isFavorites, ref int count)
-        {
-            if (count == 0) { Console.WriteLine("Сховище порожнє."); return; }
-            int id = ReadInt("Введіть номер запису (ID) для видалення: ", 1, int.MaxValue);
-            int index = FindIndexById(ids, count, id);
-            if (index == -1) { Console.WriteLine($"Запис №{id} не знайдено."); return; }
-            if (!ReadBool($"Видалити «{titles[index]}»? (так/ні): ")) return;
-
-            for (int i = index; i < count - 1; i++)
-            {
-                ids[i] = ids[i + 1]; titles[i] = titles[i + 1]; artists[i] = artists[i + 1];
-                albums[i] = albums[i + 1]; trackGenreIds[i] = trackGenreIds[i + 1]; releaseYears[i] = releaseYears[i + 1];
-                durationSecs[i] = durationSecs[i + 1]; prices[i] = prices[i + 1]; isFavorites[i] = isFavorites[i + 1];
-            }
-            count--;
-            Console.WriteLine($"Трек №{id} видалено.");
-        }
-
-        static void ShowCollectionSummary(int[] ids, int[] durationSecs, double[] prices, bool[] isFavorites, int count)
-        {
-            if (count == 0) { Console.WriteLine("Сховище порожнє."); return; }
-            double total = 0; int totalSec = 0; int favs = 0;
-            for (int i = 0; i < count; i++) { total += prices[i]; totalSec += durationSecs[i]; if (isFavorites[i]) favs++; }
-            Console.WriteLine($"Записів: {count} | Улюблених: {favs} | Тривалість: {FormatDuration(totalSec)} | Вартість: {total:F2} грн");
-        }
-
-        static void PrintTableHeader()
-        {
-            Console.WriteLine($"{"№",-4} | {Fit("Назва треку", 22)} | {Fit("Виконавець", 18)} | {Fit("Альбом", 18)} | {Fit("Жанр", 14)} | {"Рік",5} | {"Час",6} | {"Ціна (грн)",11} | {"Улюб.",6}");
-            Console.WriteLine(new string('-', 128));
-        }
-
-        static void PrintTrackRow(int id, string title, string artist, string album, string genreName, int year, int durationSec, double price, bool isFavorite)
-        {
-            Console.WriteLine($"{id,-4} | {Fit(title, 22)} | {Fit(artist, 18)} | {Fit(album, 18)} | {Fit(genreName, 14)} | {year,5} | {FormatDuration(durationSec),6} | {price,11:F2} | {(isFavorite ? "так" : "ні"),6}");
-        }
-
-        static bool MatchesText(string field, string query, bool startsWithOnly)
-        {
-            if (string.IsNullOrEmpty(field)) return false;
-            return startsWithOnly
-                ? field.StartsWith(query, StringComparison.OrdinalIgnoreCase)
-                : field.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
-        }
-
-        static void HandleSearchMenu(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int[] releaseYears, int[] durationSecs, double[] prices, bool[] isFavorites, int count, int[] genreIds, string[] genreNames, int genreCount)
-        {
-            if (count == 0) { Console.WriteLine("Сховище порожнє."); return; }
-            Console.WriteLine("1 - за частиною назви або виконавця (без регістру)");
-            Console.WriteLine("2 - за діапазоном вартості (грн)");
-            Console.WriteLine("3 - за діапазоном року випуску");
-            Console.WriteLine("4 - універсальний пошук за всіма текстовими полями");
-            string mode = Normalize(Console.ReadLine());
-            Console.WriteLine();
-
-            if (mode == "1")
-            {
-                Console.Write("Введіть частину назви або виконавця: ");
-                string query = Normalize(Console.ReadLine());
-                if (query.Length == 0) { Console.WriteLine("Нічого шукати: порожній запит."); return; }
-                int found = 0;
-                for (int i = 0; i < count; i++)
+                else
                 {
-                    if (MatchesText(titles[i], query, false) || MatchesText(artists[i], query, false))
-                    {
-                        if (found == 0) PrintTableHeader();
-                        PrintTrackRow(ids[i], titles[i], artists[i], albums[i], GetGenreName(genreIds, genreNames, genreCount, trackGenreIds[i]), releaseYears[i], durationSecs[i], prices[i], isFavorites[i]);
-                        found++;
-                    }
-                }
-                Console.WriteLine(found == 0 ? $"За запитом «{query}» нічого не знайдено." : $"Знайдено збігів: {found}.");
-            }
-            else if (mode == "2")
-            {
-                double minP = ReadDouble("Мін. вартість: ", 0, 10000);
-                double maxP = ReadDouble("Макс. вартість: ", minP, 10000);
-                int found = 0;
-                for (int i = 0; i < count; i++)
-                {
-                    if (prices[i] >= minP && prices[i] <= maxP)
-                    {
-                        if (found == 0) PrintTableHeader();
-                        PrintTrackRow(ids[i], titles[i], artists[i], albums[i], GetGenreName(genreIds, genreNames, genreCount, trackGenreIds[i]), releaseYears[i], durationSecs[i], prices[i], isFavorites[i]);
-                        found++;
-                    }
-                }
-                Console.WriteLine(found == 0 ? "Нічого не знайдено." : $"Знайдено записів: {found}.");
-            }
-            else if (mode == "3")
-            {
-                int minY = ReadInt("Початковий рік: ", 1900, 2026);
-                int maxY = ReadInt("Кінцевий рік: ", minY, 2026);
-                int found = 0;
-                for (int i = 0; i < count; i++)
-                {
-                    if (releaseYears[i] >= minY && releaseYears[i] <= maxY)
-                    {
-                        if (found == 0) PrintTableHeader();
-                        PrintTrackRow(ids[i], titles[i], artists[i], albums[i], GetGenreName(genreIds, genreNames, genreCount, trackGenreIds[i]), releaseYears[i], durationSecs[i], prices[i], isFavorites[i]);
-                        found++;
-                    }
-                }
-                Console.WriteLine(found == 0 ? "Нічого не знайдено." : $"Знайдено записів: {found}.");
-            }
-            else if (mode == "4")
-            {
-                SearchAcrossAllTextFields(ids, titles, artists, albums, trackGenreIds, count, genreIds, genreNames, genreCount);
-            }
-        }
-
-        static void SearchAcrossAllTextFields(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int count, int[] genreIds, string[] genreNames, int genreCount)
-        {
-            Console.WriteLine("Режим збігу: 1 - будь-де в рядку | 2 - лише з початку значення");
-            bool startsWithOnly = ReadInt("Оберіть режим (1 або 2): ", 1, 2) == 2;
-            Console.Write("Введіть пошуковий запит: ");
-            string query = Normalize(Console.ReadLine());
-            if (query.Length == 0) { Console.WriteLine("Нічого шукати: порожній запит."); return; }
-
-            Console.WriteLine();
-            int found = 0;
-            for (int i = 0; i < count; i++)
-            {
-                string genreName = GetGenreName(genreIds, genreNames, genreCount, trackGenreIds[i]);
-                string matched = "";
-                if (MatchesText(titles[i], query, startsWithOnly)) matched += "назва";
-                if (MatchesText(artists[i], query, startsWithOnly)) matched += (matched.Length > 0 ? ", " : "") + "виконавець";
-                if (MatchesText(albums[i], query, startsWithOnly)) matched += (matched.Length > 0 ? ", " : "") + "альбом";
-                if (MatchesText(genreName, query, startsWithOnly)) matched += (matched.Length > 0 ? ", " : "") + "жанр";
-
-                if (matched.Length > 0)
-                {
-                    if (found == 0)
-                    {
-                        Console.WriteLine($"{"№",-4} | {Fit("Назва треку", 22)} | {Fit("Виконавець", 18)} | {Fit("Альбом", 16)} | {Fit("Жанр", 13)} | {"Збіг у полях",-28}");
-                        Console.WriteLine(new string('-', 114));
-                    }
-                    Console.WriteLine($"{ids[i],-4} | {Fit(titles[i], 22)} | {Fit(artists[i], 18)} | {Fit(albums[i], 16)} | {Fit(genreName, 13)} | {matched,-28}");
-                    found++;
+                    genreActive[idx] = !genreActive[idx];
+                    Console.WriteLine($"Статус жанру «{genreNames[idx]}» змінено на: {(genreActive[idx] ? "активний" : "вимкнено")}.");
                 }
             }
-            Console.WriteLine(found == 0 ? $"За запитом «{query}» нічого не знайдено." : $"Знайдено записів: {found}.");
+        }
+    }
+
+    static void PrintTracksHeader()
+    {
+        Console.WriteLine($"{Fit("№", 4)} | {Fit("Назва треку", 22)} | {Fit("Виконавець", 18)} | {Fit("Альбом", 18)} | {Fit("Жанр", 14)} | {"Рік",5} | {"Час",6} | {"Ціна (грн)",11} | {"Улюб.",6}");
+        Console.WriteLine(new string('-', 122));
+    }
+
+    static void PrintTrackRow(int id, string title, string artist, string album, string genreName,
+        int year, int durationSec, double price, bool favorite)
+    {
+        string timeStr = $"{durationSec / 60}:{durationSec % 60:D2}";
+        string favStr = favorite ? "так" : "ні";
+        Console.WriteLine($"{Fit(id.ToString(), 4)} | {Fit(title, 22)} | {Fit(artist, 18)} | {Fit(album, 18)} | {Fit(genreName, 14)} | {year,5} | {timeStr,6} | {price,11:F2} | {favStr,6}");
+    }
+
+    static void PrintAllTracks(int[] trackIds, string[] titles, string[] artists, string[] albums,
+        int[] trackGenreIds, int[] releaseYears, int[] durationsSec, double[] prices, bool[] isFavorite,
+        int trackCount, int[] genreIds, string[] genreNames, int genreCount)
+    {
+        Console.WriteLine("\n=== Музична колекція ===");
+        if (trackCount == 0)
+        {
+            Console.WriteLine("Колекція порожня.");
+            return;
+        }
+        PrintTracksHeader();
+        for (int i = 0; i < trackCount; i++)
+        {
+            string gName = GetGenreName(genreIds, genreNames, genreCount, trackGenreIds[i]);
+            PrintTrackRow(trackIds[i], titles[i], artists[i], albums[i], gName,
+                releaseYears[i], durationsSec[i], prices[i], isFavorite[i]);
+        }
+    }
+
+    static void SearchTracks(int[] trackIds, string[] titles, string[] artists, string[] albums,
+        int[] trackGenreIds, int[] releaseYears, int[] durationsSec, double[] prices, bool[] isFavorite,
+        int trackCount, int[] genreIds, string[] genreNames, int genreCount)
+    {
+        Console.WriteLine("\n=== Пошук треків ===");
+        Console.WriteLine("1. Підрядок у будь-якому місці");
+        Console.WriteLine("2. З початку значення");
+        int mode = ReadInt("Режим пошуку: ", 1, 2);
+        bool startsWithOnly = (mode == 2);
+
+        Console.Write("Введіть текст для пошуку: ");
+        string query = Normalize(Console.ReadLine() ?? "");
+        if (query.Length == 0)
+        {
+            Console.WriteLine("Нічого шукати: порожній запит.");
+            return;
         }
 
-        static void AppendTrackRecord(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int[] releaseYears, int[] durationSecs, double[] prices, bool[] isFavorites, ref int count, ref int nextId, string title, string artist, string album, int genreId, int year, int duration, double price, bool favorite)
+        int found = 0;
+        PrintTracksHeader();
+        for (int i = 0; i < trackCount; i++)
         {
-            ids[count] = nextId++;
-            titles[count] = Normalize(title);
-            artists[count] = Normalize(artist);
-            albums[count] = Normalize(album);
-            trackGenreIds[count] = genreId;
-            releaseYears[count] = year;
-            durationSecs[count] = duration;
-            prices[count] = price;
-            isFavorites[count] = favorite;
-            count++;
-        }
-
-        static void AddTrack(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int[] releaseYears, int[] durationSecs, double[] prices, bool[] isFavorites, ref int count, ref int nextId, int capacity, int[] genreIds, string[] genreNames, bool[] genreActive, int genreCount)
-        {
-            if (count == capacity || !HasActiveGenres(genreActive, genreCount)) { Console.WriteLine("Неможливо додати запис."); return; }
-            string title = ReadNormalizedText("Назва треку: ", 2, 60, false);
-            string artist = ReadNormalizedText("Виконавець / гурт: ", 2, 45, true);
-            string album = ReadNormalizedText("Альбом: ", 2, 45, false);
-            int genreId = ReadActiveGenreCode(genreIds, genreNames, genreActive, genreCount);
-            int year = ReadInt("Рік випуску (1900-2026): ", 1900, 2026);
-            int duration = ReadInt("Тривалість у сек (10-3600): ", 10, 3600);
-            double price = ReadDouble("Вартість в грн (0-10000): ", 0, 10000);
-            bool favorite = ReadBool("Улюблений? (так/ні): ");
-            AppendTrackRecord(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites, ref count, ref nextId, title, artist, album, genreId, year, duration, price, favorite);
-            Console.WriteLine($"Трек «{title}» додано.");
-        }
-
-        static void SeedSampleTracks(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int[] releaseYears, int[] durationSecs, double[] prices, bool[] isFavorites, ref int count, ref int nextId, int capacity, int[] genreIds, string[] genreNames, bool[] genreActive, ref int genreCount, ref int nextGenreId, int genreCapacity)
-        {
-            if (count + 6 > capacity) return;
-            AppendGenre(genreIds, genreNames, genreActive, ref genreCount, ref nextGenreId, genreCapacity, "Рок", out int rockId);
-            AppendGenre(genreIds, genreNames, genreActive, ref genreCount, ref nextGenreId, genreCapacity, "Фолк-електро", out int folkId);
-            AppendGenre(genreIds, genreNames, genreActive, ref genreCount, ref nextGenreId, genreCapacity, "Хіп-хоп", out int hipId);
-            AppendGenre(genreIds, genreNames, genreActive, ref genreCount, ref nextGenreId, genreCapacity, "Інді", out int indieId);
-
-            AppendTrackRecord(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites, ref count, ref nextId, "Обійми", "Океан Ельзи", "Земля", rockId, 2013, 224, 45.00, true);
-            AppendTrackRecord(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites, ref count, ref nextId, "Шум", "Go-A", "Шум", folkId, 2021, 173, 38.50, true);
-            AppendTrackRecord(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites, ref count, ref nextId, "Стефанія", "Kalush Orchestra", "Йо-Йо", hipId, 2022, 179, 42.00, false);
-            AppendTrackRecord(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites, ref count, ref nextId, "Тримай", "Христина Соловій", "Жива вода", indieId, 2015, 208, 35.00, true);
-            AppendTrackRecord(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites, ref count, ref nextId, "Кобза", "Тартак", "Система нервів", rockId, 2003, 246, 30.00, false);
-            AppendTrackRecord(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites, ref count, ref nextId, "Пливе човен", "Один в каное", "Один в каное", indieId, 2016, 195, 40.00, true);
-            Console.WriteLine("Додано 6 тестових треків.");
-        }
-
-        static string FormatDuration(int totalSeconds) => $"{totalSeconds / 60}:{totalSeconds % 60:D2}";
-
-        static void PrintAllTracks(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int[] releaseYears, int[] durationSecs, double[] prices, bool[] isFavorites, int count, int[] genreIds, string[] genreNames, int genreCount)
-        {
-            if (count == 0) { Console.WriteLine("Колекція порожня."); return; }
-            PrintTableHeader();
-            for (int i = 0; i < count; i++)
-                PrintTrackRow(ids[i], titles[i], artists[i], albums[i], GetGenreName(genreIds, genreNames, genreCount, trackGenreIds[i]), releaseYears[i], durationSecs[i], prices[i], isFavorites[i]);
-        }
-
-        static void RunPassingDemo()
-        {
-            int x = 50; double[] arr = { 50.0 };
-            x += 100; arr[0] += 100;
-            Console.WriteLine($"x = {x}, arr[0] = {arr[0]:F2}");
-        }
-
-        static void ShowAbout() => Console.WriteLine("Тема №7 — Музична колекція (Лабораторна робота №13, фінал).");
-
-        static void HandleTabulation()
-        {
-            double from = ReadDouble("Початок (хв): ", 0.5, 30);
-            double to = ReadDouble("Кінець (хв): ", from, 60);
-            double step = ReadDouble("Крок (хв): ", 0.1, 10);
-            for (double x = from; x <= to + 1e-9; x += step)
-                Console.WriteLine($"{x,6:F2} хв -> {12.5 * Math.Sqrt(x) + 3.2 * x,8:F2} грн");
-        }
-
-        static void HandleListeningStats()
-        {
-            int rows = ReadInt("Жанрів (1-10): ", 1, 10);
-            int cols = ReadInt("Днів (1-7): ", 1, 7);
-            for (int r = 1; r <= rows; r++)
+            string gName = GetGenreName(genreIds, genreNames, genreCount, trackGenreIds[i]);
+            if (MatchesText(titles[i], query, startsWithOnly) ||
+                MatchesText(artists[i], query, startsWithOnly) ||
+                MatchesText(albums[i], query, startsWithOnly) ||
+                MatchesText(gName, query, startsWithOnly))
             {
-                for (int c = 1; c <= cols; c++) Console.Write($"{(r * 7 + c * 4) % 25 + 5,5}");
-                Console.WriteLine();
+                PrintTrackRow(trackIds[i], titles[i], artists[i], albums[i], gName,
+                    releaseYears[i], durationsSec[i], prices[i], isFavorite[i]);
+                found++;
+            }
+        }
+        Console.WriteLine($"Знайдено збігів: {found}.");
+    }
+
+    static int FindTrackIndexById(int[] trackIds, int trackCount, int id)
+    {
+        for (int i = 0; i < trackCount; i++)
+        {
+            if (trackIds[i] == id) return i;
+        }
+        return -1;
+    }
+
+    static void AddTrack(int[] trackIds, string[] titles, string[] artists, string[] albums,
+        int[] trackGenreIds, int[] releaseYears, int[] durationsSec, double[] prices, bool[] isFavorite,
+        ref int trackCount, ref int nextTrackId, int[] genreIds, string[] genreNames, bool[] genreActive, int genreCount)
+    {
+        if (trackCount >= TrackCapacity)
+        {
+            Console.WriteLine("Колекція заповнена.");
+            return;
+        }
+
+        bool hasActiveGenre = false;
+        for (int i = 0; i < genreCount; i++)
+        {
+            if (genreActive[i]) { hasActiveGenre = true; break; }
+        }
+        if (!hasActiveGenre)
+        {
+            Console.WriteLine("Немає жодного активного жанру. Спочатку додайте або увімкніть жанр.");
+            return;
+        }
+
+        Console.WriteLine("\n=== Додавання нового треку ===");
+        titles[trackCount] = ReadValidatedText("Назва треку (2-60 символів): ", 2, 60);
+        artists[trackCount] = ReadArtistName("Виконавець / гурт (2-45 символів): ", 2, 45);
+        albums[trackCount] = ReadValidatedText("Альбом (2-45 символів): ", 2, 45);
+        trackGenreIds[trackCount] = ReadActiveGenreCode(genreIds, genreNames, genreActive, genreCount);
+        releaseYears[trackCount] = ReadInt("Рік випуску (1900-2026): ", 1900, 2026);
+        durationsSec[trackCount] = ReadInt("Тривалість у секундах (10-3600): ", 10, 3600);
+        prices[trackCount] = ReadDouble("Вартість у грн (0-10000): ", 0, 10000);
+        isFavorite[trackCount] = ReadYesNo("Додати до улюблених? (так/ні): ");
+
+        trackIds[trackCount] = nextTrackId++;
+        trackCount++;
+        Console.WriteLine($"Трек №{trackIds[trackCount - 1]} успішно додано.");
+    }
+
+    static void EditTrack(int[] trackIds, string[] titles, string[] artists, string[] albums,
+        int[] trackGenreIds, int[] releaseYears, int[] durationsSec, double[] prices, bool[] isFavorite,
+        int trackCount, int[] genreIds, string[] genreNames, bool[] genreActive, int genreCount)
+    {
+        int id = ReadInt("Введіть номер (ID) треку для редагування: ", 1, int.MaxValue);
+        int idx = FindTrackIndexById(trackIds, trackCount, id);
+        if (idx == -1)
+        {
+            Console.WriteLine("Трек не знайдено.");
+            return;
+        }
+
+        titles[idx] = ReadValidatedText($"Нова назва ({titles[idx]}): ", 2, 60);
+        artists[idx] = ReadArtistName($"Новий виконавець ({artists[idx]}): ", 2, 45);
+        albums[idx] = ReadValidatedText($"Новий альбом ({albums[idx]}): ", 2, 45);
+        trackGenreIds[idx] = ReadActiveGenreCode(genreIds, genreNames, genreActive, genreCount);
+        releaseYears[idx] = ReadInt("Новий рік (1900-2026): ", 1900, 2026);
+        durationsSec[idx] = ReadInt("Нова тривалість у сек (10-3600): ", 10, 3600);
+        prices[idx] = ReadDouble("Нова ціна у грн (0-10000): ", 0, 10000);
+        isFavorite[idx] = ReadYesNo("Улюблений? (так/ні): ");
+        Console.WriteLine("Дані треку оновлено.");
+    }
+
+    static void DeleteTrack(int[] trackIds, string[] titles, string[] artists, string[] albums,
+        int[] trackGenreIds, int[] releaseYears, int[] durationsSec, double[] prices, bool[] isFavorite,
+        ref int trackCount)
+    {
+        int id = ReadInt("Введіть номер (ID) треку для видалення: ", 1, int.MaxValue);
+        int idx = FindTrackIndexById(trackIds, trackCount, id);
+        if (idx == -1)
+        {
+            Console.WriteLine("Трек не знайдено.");
+            return;
+        }
+
+        for (int i = idx; i < trackCount - 1; i++)
+        {
+            trackIds[i] = trackIds[i + 1];
+            titles[i] = titles[i + 1];
+            artists[i] = artists[i + 1];
+            albums[i] = albums[i + 1];
+            trackGenreIds[i] = trackGenreIds[i + 1];
+            releaseYears[i] = releaseYears[i + 1];
+            durationsSec[i] = durationsSec[i + 1];
+            prices[i] = prices[i + 1];
+            isFavorite[i] = isFavorite[i + 1];
+        }
+        trackCount--;
+        Console.WriteLine("Трек видалено.");
+    }
+
+    static int GetReleasePeriodIndex(int releaseYear)
+    {
+        if (releaseYear <= 2005) return 0;
+        if (releaseYear <= 2015) return 1;
+        if (releaseYear <= 2020) return 2;
+        return 3;
+    }
+
+    static void ShowPivotReport(int[] trackGenreIds, int[] releaseYears, double[] prices,
+        int count, int[] genreIds, string[] genreNames, int genreCount)
+    {
+        if (count == 0 || genreCount == 0)
+        {
+            Console.WriteLine("Недостатньо даних для побудови зведеної таблиці.");
+            return;
+        }
+
+        Console.WriteLine("\n=== Зведена таблиця ===");
+        Console.WriteLine("1. Кількість треків");
+        Console.WriteLine("2. Сумарна вартість (грн)");
+        bool sumPrices = ReadInt("Оберіть показник: ", 1, 2) == 2;
+
+        const int PeriodColumns = 4;
+        string[] headers = { "до 2005", "2006-2015", "2016-2020", "2021-2026" };
+        double[,] grid = new double[genreCount, PeriodColumns];
+
+        for (int k = 0; k < count; k++)
+        {
+            int r = FindGenreIndexById(genreIds, genreCount, trackGenreIds[k]);
+            int c = GetReleasePeriodIndex(releaseYears[k]);
+            if (r >= 0 && c >= 0 && c < PeriodColumns)
+            {
+                grid[r, c] += sumPrices ? prices[k] : 1;
             }
         }
 
-        static void Pause()
+        Console.WriteLine($"\n{Fit("Жанр \\ Період", 18)} | {headers[0],11} | {headers[1],11} | {headers[2],11} | {headers[3],11} | {"Разом",12}");
+        Console.WriteLine(new string('-', 91));
+
+        double[] colTotals = new double[PeriodColumns];
+        for (int i = 0; i < genreCount; i++)
         {
-            Console.WriteLine("\nНатисніть будь-яку клавішу...");
-            Console.ReadKey(true);
-            Console.Clear();
+            double rowTotal = 0;
+            Console.Write($"{Fit(genreNames[i], 18)} |");
+            for (int j = 0; j < PeriodColumns; j++)
+            {
+                double val = grid[i, j];
+                rowTotal += val;
+                colTotals[j] += val;
+                Console.Write(sumPrices ? $" {val,11:F2} |" : $" {val,11:F0} |");
+            }
+            Console.WriteLine(sumPrices ? $" {rowTotal,12:F2}" : $" {rowTotal,12:F0}");
         }
+
+        Console.WriteLine(new string('-', 91));
+        Console.Write($"{Fit("Разом", 18)} |");
+        double sumColTotals = 0;
+        for (int j = 0; j < PeriodColumns; j++)
+        {
+            sumColTotals += colTotals[j];
+            Console.Write(sumPrices ? $" {colTotals[j],11:F2} |" : $" {colTotals[j],11:F0} |");
+        }
+        Console.WriteLine(sumPrices ? $" {sumColTotals,12:F2}" : $" {sumColTotals,12:F0}");
+    }
+
+    static void SeedGenres(int[] genreIds, string[] genreNames, bool[] genreActive,
+        ref int genreCount, ref int nextGenreId)
+    {
+        string[] initial = { "Рок", "Фолк-електро", "Хіп-хоп", "Інді" };
+        for (int i = 0; i < initial.Length; i++)
+        {
+            genreIds[i] = nextGenreId++;
+            genreNames[i] = initial[i];
+            genreActive[i] = true;
+        }
+        genreCount = initial.Length;
+    }
+
+    static void SeedTracks(int[] trackIds, string[] titles, string[] artists, string[] albums,
+        int[] trackGenreIds, int[] releaseYears, int[] durationsSec, double[] prices, bool[] isFavorite,
+        ref int trackCount, ref int nextTrackId)
+    {
+        AddSeed(trackIds, titles, artists, albums, trackGenreIds, releaseYears, durationsSec, prices, isFavorite,
+            ref trackCount, ref nextTrackId, "Обійми", "Океан Ельзи", "Земля", 1, 2013, 224, 45.00, true);
+        AddSeed(trackIds, titles, artists, albums, trackGenreIds, releaseYears, durationsSec, prices, isFavorite,
+            ref trackCount, ref nextTrackId, "Шум", "Go-A", "Шум", 2, 2021, 173, 38.50, true);
+        AddSeed(trackIds, titles, artists, albums, trackGenreIds, releaseYears, durationsSec, prices, isFavorite,
+            ref trackCount, ref nextTrackId, "Стефанія", "Kalush Orchestra", "Йо-Йо", 3, 2022, 179, 42.00, false);
+        AddSeed(trackIds, titles, artists, albums, trackGenreIds, releaseYears, durationsSec, prices, isFavorite,
+            ref trackCount, ref nextTrackId, "Тримай", "Христина Соловій", "Жива вода", 4, 2015, 208, 35.00, true);
+        AddSeed(trackIds, titles, artists, albums, trackGenreIds, releaseYears, durationsSec, prices, isFavorite,
+            ref trackCount, ref nextTrackId, "Весна", "Воплі Відоплясова", "Країна мрій", 1, 1997, 305, 30.00, false);
+        AddSeed(trackIds, titles, artists, albums, trackGenreIds, releaseYears, durationsSec, prices, isFavorite,
+            ref trackCount, ref nextTrackId, "Крила", "Jamala", "Крила", 4, 2018, 236, 40.00, false);
+    }
+
+    static void AddSeed(int[] trackIds, string[] titles, string[] artists, string[] albums,
+        int[] trackGenreIds, int[] releaseYears, int[] durationsSec, double[] prices, bool[] isFavorite,
+        ref int trackCount, ref int nextTrackId,
+        string title, string artist, string album, int genreId, int year, int dur, double price, bool fav)
+    {
+        trackIds[trackCount] = nextTrackId++;
+        titles[trackCount] = title;
+        artists[trackCount] = artist;
+        albums[trackCount] = album;
+        trackGenreIds[trackCount] = genreId;
+        releaseYears[trackCount] = year;
+        durationsSec[trackCount] = dur;
+        prices[trackCount] = price;
+        isFavorite[trackCount] = fav;
+        trackCount++;
     }
 }
