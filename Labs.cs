@@ -55,7 +55,7 @@ namespace MusicCollection
                         Pause();
                         break;
                     case "6":
-                        Console.WriteLine("Однопрохідні підсумки будуть додані на наступному кроці.");
+                        ShowCollectionSummary(ids, durationSecs, prices, isFavorites, count);
                         Pause();
                         break;
                     case "7":
@@ -350,6 +350,102 @@ namespace MusicCollection
 
             count--;
             Console.WriteLine($"Трек №{id} успішно видалено. Залишилося записів: {count}.");
+        }
+
+        static void CalculateCollectionSummary(
+            int[] ids,
+            int[] durationSecs,
+            double[] prices,
+            bool[] isFavorites,
+            int count,
+            out double totalPrice,
+            out double avgPrice,
+            out double maxPrice,
+            out int maxPriceId,
+            out double minPrice,
+            out int minPriceId,
+            out int totalDurationSeconds,
+            out int favoritesCount)
+        {
+            if (count == 0)
+            {
+                totalPrice = 0;
+                avgPrice = 0;
+                maxPrice = 0;
+                maxPriceId = 0;
+                minPrice = 0;
+                minPriceId = 0;
+                totalDurationSeconds = 0;
+                favoritesCount = 0;
+                return;
+            }
+
+            totalPrice = prices[0];
+            maxPrice = prices[0];
+            maxPriceId = ids[0];
+            minPrice = prices[0];
+            minPriceId = ids[0];
+            totalDurationSeconds = durationSecs[0];
+            favoritesCount = isFavorites[0] ? 1 : 0;
+
+            for (int i = 1; i < count; i++)
+            {
+                totalPrice += prices[i];
+                totalDurationSeconds += durationSecs[i];
+
+                if (isFavorites[i])
+                {
+                    favoritesCount++;
+                }
+
+                if (prices[i] > maxPrice)
+                {
+                    maxPrice = prices[i];
+                    maxPriceId = ids[i];
+                }
+
+                if (prices[i] < minPrice)
+                {
+                    minPrice = prices[i];
+                    minPriceId = ids[i];
+                }
+            }
+
+            avgPrice = totalPrice / count;
+        }
+
+        static void ShowCollectionSummary(
+            int[] ids,
+            int[] durationSecs,
+            double[] prices,
+            bool[] isFavorites,
+            int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Сховище порожнє. Немає даних для підрахунку підсумків.");
+                return;
+            }
+
+            CalculateCollectionSummary(
+                ids, durationSecs, prices, isFavorites, count,
+                out double totalPrice,
+                out double avgPrice,
+                out double maxPrice,
+                out int maxPriceId,
+                out double minPrice,
+                out int minPriceId,
+                out int totalDurationSeconds,
+                out int favoritesCount);
+
+            Console.WriteLine("=== Підсумки музичної колекції ===");
+            Console.WriteLine($"Кількість записів у сховищі: {count}");
+            Console.WriteLine($"Кількість улюблених треків:  {favoritesCount}");
+            Console.WriteLine($"Загальна тривалість треків:  {FormatDuration(totalDurationSeconds)} ({totalDurationSeconds} сек)");
+            Console.WriteLine($"Загальна вартість колекції:  {totalPrice:F2} грн");
+            Console.WriteLine($"Середня вартість треку:      {avgPrice:F2} грн");
+            Console.WriteLine($"Найдорожчий трек:            №{maxPriceId} — {maxPrice:F2} грн");
+            Console.WriteLine($"Найдешевший трек:            №{minPriceId} — {minPrice:F2} грн");
         }
 
         static void PrintTableHeader()
