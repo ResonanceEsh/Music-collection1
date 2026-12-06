@@ -31,7 +31,7 @@ namespace MusicCollection
                         Pause();
                         break;
                     case "2":
-                        Console.WriteLine("Поки не зроблено.");
+                        ShowCostTabulation();
                         Pause();
                         break;
                     case "3":
@@ -66,6 +66,23 @@ namespace MusicCollection
             Console.WriteLine(" 6. Рік випуску (int)");
             Console.WriteLine(" 7. Тривалість у секундах (int)");
             Console.WriteLine(" 8. Вартість треку в грн (double)");
+        }
+
+        static void ShowCostTabulation()
+        {
+            Console.WriteLine("=== Таблиця вартості треку залежно від тривалості ===");
+            double from = 1.5;
+            double to = 6.0;
+            double step = 0.5;
+
+            Console.WriteLine($"{"Тривалість (хв)",-18} | {"Вартість (грн)",15}");
+            Console.WriteLine(new string('-', 36));
+
+            for (double x = from; x <= to + 1e-9; x += step)
+            {
+                double y = 12.5 * Math.Sqrt(x) + 3.2 * x;
+                Console.WriteLine($"{x,-18:F2} | {y,15:F2}");
+            }
         }
 
         static void Pause()
