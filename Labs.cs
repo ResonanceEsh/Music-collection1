@@ -51,7 +51,7 @@ namespace MusicCollection
                         Pause();
                         break;
                     case "5":
-                        Console.WriteLine("Видалення запису буде додане на наступному кроці.");
+                        DeleteTrack(ids, titles, artists, albums, genres, releaseYears, durationSecs, prices, isFavorites, ref count);
                         Pause();
                         break;
                     case "6":
@@ -298,6 +298,58 @@ namespace MusicCollection
             isFavorites[index] = ReadOptionalBool("Улюблений трек (так/ні)", isFavorites[index]);
 
             Console.WriteLine($"\nЗапис №{ids[index]} успішно оновлено.");
+        }
+
+        static void DeleteTrack(
+            int[] ids,
+            string[] titles,
+            string[] artists,
+            string[] albums,
+            string[] genres,
+            int[] releaseYears,
+            int[] durationSecs,
+            double[] prices,
+            bool[] isFavorites,
+            ref int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Сховище порожнє. Видаляти нічого.");
+                return;
+            }
+
+            Console.WriteLine("=== Видалення музичного треку ===");
+            int id = ReadInt("Введіть номер запису (ID) для видалення: ", 1, int.MaxValue);
+            int index = FindIndexById(ids, count, id);
+
+            if (index == -1)
+            {
+                Console.WriteLine($"Запису з номером №{id} не знайдено.");
+                return;
+            }
+
+            bool confirmed = ReadBool($"Справді видалити трек №{id} «{titles[index]}» ({artists[index]})? (так/ні): ");
+            if (!confirmed)
+            {
+                Console.WriteLine("Видалення скасовано.");
+                return;
+            }
+
+            for (int i = index; i < count - 1; i++)
+            {
+                ids[i] = ids[i + 1];
+                titles[i] = titles[i + 1];
+                artists[i] = artists[i + 1];
+                albums[i] = albums[i + 1];
+                genres[i] = genres[i + 1];
+                releaseYears[i] = releaseYears[i + 1];
+                durationSecs[i] = durationSecs[i + 1];
+                prices[i] = prices[i + 1];
+                isFavorites[i] = isFavorites[i + 1];
+            }
+
+            count--;
+            Console.WriteLine($"Трек №{id} успішно видалено. Залишилося записів: {count}.");
         }
 
         static void PrintTableHeader()
