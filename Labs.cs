@@ -35,7 +35,7 @@ namespace MusicCollection
                 switch (choice)
                 {
                     case "1":
-                        ShowAbout();
+                        PrintAllTracks(ids, titles, artists, albums, genres, releaseYears, durationSecs, prices, isFavorites, count);
                         Pause();
                         break;
                     case "2":
@@ -43,7 +43,7 @@ namespace MusicCollection
                         Pause();
                         break;
                     case "3":
-                        Console.WriteLine("Виведення таблиці буде додано на наступному кроці.");
+                        ShowAbout();
                         Pause();
                         break;
                     case "4":
@@ -69,9 +69,9 @@ namespace MusicCollection
         static void ShowMenu()
         {
             Console.WriteLine("=== Музична колекція ===");
-            Console.WriteLine("1 - довідка про програму та сутність");
+            Console.WriteLine("1 - показати всі треки колекції");
             Console.WriteLine("2 - додати музичний трек");
-            Console.WriteLine("3 - показати всі треки колекції");
+            Console.WriteLine("3 - довідка про програму та сутність");
             Console.WriteLine("4 - розрахунок вартості треків (табулювання)");
             Console.WriteLine("5 - статистика прослуховувань за жанрами та днями");
             Console.WriteLine("0 - вихід");
@@ -186,6 +186,48 @@ namespace MusicCollection
             nextId++;
 
             Console.WriteLine($"\nТрек №{ids[count - 1]} «{title}» успішно додано до колекції.");
+        }
+
+        static string FormatDuration(int totalSeconds)
+        {
+            int minutes = totalSeconds / 60;
+            int seconds = totalSeconds % 60;
+            return $"{minutes}:{seconds:D2}";
+        }
+
+        static void PrintAllTracks(
+            int[] ids,
+            string[] titles,
+            string[] artists,
+            string[] albums,
+            string[] genres,
+            int[] releaseYears,
+            int[] durationSecs,
+            double[] prices,
+            bool[] isFavorites,
+            int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("У музичній колекції поки немає жодного запису.");
+                return;
+            }
+
+            Console.WriteLine("=== Список музичних треків ===");
+            Console.WriteLine(
+                $"{"№",-4} | {"Назва треку",-22} | {"Виконавець",-18} | {"Альбом",-18} | {"Жанр",-12} | {"Рік",5} | {"Час",6} | {"Ціна (грн)",11} | {"Улюб.",6}");
+            Console.WriteLine(new string('-', 126));
+
+            for (int i = 0; i < count; i++)
+            {
+                string favMark = isFavorites[i] ? "так" : "ні";
+                string timeFormatted = FormatDuration(durationSecs[i]);
+                Console.WriteLine(
+                    $"{ids[i],-4} | {titles[i],-22} | {artists[i],-18} | {albums[i],-18} | {genres[i],-12} | {releaseYears[i],5} | {timeFormatted,6} | {prices[i],11:F2} | {favMark,6}");
+            }
+
+            Console.WriteLine(new string('-', 126));
+            Console.WriteLine($"Усього записів у колекції: {count} із {ids.Length}.");
         }
 
         static void ShowAbout()
