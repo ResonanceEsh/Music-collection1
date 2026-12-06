@@ -5,6 +5,7 @@ class Program
 {
     const int TrackCapacity = 100;
     const int GenreCapacity = 20;
+    const int UserCapacity = 30;
 
     static void Main()
     {
@@ -29,9 +30,20 @@ class Program
         int trackCount = 0;
         int nextTrackId = 1;
 
+        int[] userIds = new int[UserCapacity];
+        string[] logins = new string[UserCapacity];
+        int[] passwordHashes = new int[UserCapacity];
+        string[] fullNames = new string[UserCapacity];
+        string[] roles = new string[UserCapacity];
+        bool[] userActive = new bool[UserCapacity];
+        int userCount = 0;
+        int nextUserId = 1;
+
         SeedGenres(genreIds, genreNames, genreActive, ref genreCount, ref nextGenreId);
         SeedTracks(trackIds, titles, artists, albums, trackGenreIds, releaseYears,
             durationsSec, prices, isFavorite, ref trackCount, ref nextTrackId);
+        EnsureDefaultAdmin(userIds, logins, passwordHashes, fullNames, roles, userActive,
+            ref userCount, ref nextUserId);
 
         while (true)
         {
@@ -46,9 +58,10 @@ class Program
             Console.WriteLine("6. Видалити трек");
             Console.WriteLine("7. Керування довідником жанрів");
             Console.WriteLine("8. Дослід кодів символів (Unicode / UTF-8)");
+            Console.WriteLine("9. Перевірка відбитка пароля (тест)");
             Console.WriteLine("0. Вихід");
 
-            int choice = ReadInt("Оберіть дію: ", 0, 8);
+            int choice = ReadInt("Оберіть дію: ", 0, 9);
             if (choice == 0) break;
 
             switch (choice)
@@ -87,8 +100,71 @@ class Program
                 case 8:
                     RunEncodingExperiment();
                     break;
+                case 9:
+                    TestPasswordHash();
+                    break;
             }
         }
+    }
+
+    static int PasswordHash(string password)
+    {
+        int hash = 7;
+        for (int i = 0; i < password.Length; i++)
+        {
+            hash = hash * 31 + (int)password[i];
+        }
+        return hash;
+    }
+
+    static string ReadPassword(string prompt)
+    {
+        Console.Write(prompt);
+        string password = "";
+        while (true)
+        {
+            ConsoleKeyInfo key = Console.ReadKey(true);
+            if (key.Key == ConsoleKey.Enter)
+            {
+                Console.WriteLine();
+                return password;
+            }
+            if (key.Key == ConsoleKey.Backspace)
+            {
+                if (password.Length > 0)
+                {
+                    password = password.Substring(0, password.Length - 1);
+                    Console.Write("\b \b");
+                }
+                continue;
+            }
+            if (!char.IsControl(key.KeyChar))
+            {
+                password += key.KeyChar;
+                Console.Write("*");
+            }
+        }
+    }
+
+    static void EnsureDefaultAdmin(int[] userIds, string[] logins, int[] hashes,
+        string[] fullNames, string[] roles, bool[] userActive,
+        ref int userCount, ref int nextUserId)
+    {
+        if (userCount > 0) return;
+
+        userIds[0] = nextUserId++;
+        logins[0] = "admin";
+        hashes[0] = PasswordHash("admin123");
+        fullNames[0] = "Головний Адміністратор";
+        roles[0] = "адміністратор";
+        userActive[0] = true;
+        userCount = 1;
+    }
+
+    static void TestPasswordHash()
+    {
+        string pass = ReadPassword("Введіть тестовий пароль: ");
+        Console.WriteLine($"Обчислений числовий відбиток: {PasswordHash(pass)}");
     }
 
     static void RunEncodingExperiment()
