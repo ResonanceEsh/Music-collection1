@@ -524,12 +524,21 @@ namespace MusicCollection
             Console.WriteLine($"{id,-4} | {Fit(title, 22)} | {Fit(artist, 18)} | {Fit(album, 18)} | {Fit(genreName, 14)} | {year,5} | {FormatDuration(durationSec),6} | {price,11:F2} | {(isFavorite ? "так" : "ні"),6}");
         }
 
+        static bool MatchesText(string field, string query, bool startsWithOnly)
+        {
+            if (string.IsNullOrEmpty(field)) return false;
+            return startsWithOnly
+                ? field.StartsWith(query, StringComparison.OrdinalIgnoreCase)
+                : field.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
         static void HandleSearchMenu(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int[] releaseYears, int[] durationSecs, double[] prices, bool[] isFavorites, int count, int[] genreIds, string[] genreNames, int genreCount)
         {
             if (count == 0) { Console.WriteLine("Сховище порожнє."); return; }
             Console.WriteLine("1 - за частиною назви або виконавця (без регістру)");
             Console.WriteLine("2 - за діапазоном вартості (грн)");
             Console.WriteLine("3 - за діапазоном року випуску");
+            Console.WriteLine("4 - універсальний пошук за всіма текстовими полями");
             string mode = Normalize(Console.ReadLine());
             Console.WriteLine();
 
@@ -538,7 +547,17 @@ namespace MusicCollection
                 Console.Write("Введіть частину назви або виконавця: ");
                 string query = Normalize(Console.ReadLine());
                 if (query.Length == 0) { Console.WriteLine("Нічого шукати: порожній запит."); return; }
-                SearchByTextIgnoreCase(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites, count, genreIds, genreNames, genreCount, query);
+                int found = 0;
+                for (int i = 0; i < count; i++)
+                {
+                    if (MatchesText(titles[i], query, false) || MatchesText(artists[i], query, false))
+                    {
+                        if (found == 0) PrintTableHeader();
+                        PrintTrackRow(ids[i], titles[i], artists[i], albums[i], GetGenreName(genreIds, genreNames, genreCount, trackGenreIds[i]), releaseYears[i], durationSecs[i], prices[i], isFavorites[i]);
+                        found++;
+                    }
+                }
+                Console.WriteLine(found == 0 ? $"За запитом «{query}» нічого не знайдено." : $"Знайдено збігів: {found}.");
             }
             else if (mode == "2")
             {
@@ -572,23 +591,43 @@ namespace MusicCollection
                 }
                 Console.WriteLine(found == 0 ? "Нічого не знайдено." : $"Знайдено записів: {found}.");
             }
+            else if (mode == "4")
+            {
+                SearchAcrossAllTextFields(ids, titles, artists, albums, trackGenreIds, count, genreIds, genreNames, genreCount);
+            }
         }
 
-        static void SearchByTextIgnoreCase(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int[] releaseYears, int[] durationSecs, double[] prices, bool[] isFavorites, int count, int[] genreIds, string[] genreNames, int genreCount, string query)
+        static void SearchAcrossAllTextFields(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int count, int[] genreIds, string[] genreNames, int genreCount)
         {
+            Console.WriteLine("Режим збігу: 1 - будь-де в рядку | 2 - лише з початку значення");
+            bool startsWithOnly = ReadInt("Оберіть режим (1 або 2): ", 1, 2) == 2;
+            Console.Write("Введіть пошуковий запит: ");
+            string query = Normalize(Console.ReadLine());
+            if (query.Length == 0) { Console.WriteLine("Нічого шукати: порожній запит."); return; }
+
+            Console.WriteLine();
             int found = 0;
             for (int i = 0; i < count; i++)
             {
-                bool matchTitle = titles[i].IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
-                bool matchArtist = artists[i].IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
-                if (matchTitle || matchArtist)
+                string genreName = GetGenreName(genreIds, genreNames, genreCount, trackGenreIds[i]);
+                string matched = "";
+                if (MatchesText(titles[i], query, startsWithOnly)) matched += "назва";
+                if (MatchesText(artists[i], query, startsWithOnly)) matched += (matched.Length > 0 ? ", " : "") + "виконавець";
+                if (MatchesText(albums[i], query, startsWithOnly)) matched += (matched.Length > 0 ? ", " : "") + "альбом";
+                if (MatchesText(genreName, query, startsWithOnly)) matched += (matched.Length > 0 ? ", " : "") + "жанр";
+
+                if (matched.Length > 0)
                 {
-                    if (found == 0) PrintTableHeader();
-                    PrintTrackRow(ids[i], titles[i], artists[i], albums[i], GetGenreName(genreIds, genreNames, genreCount, trackGenreIds[i]), releaseYears[i], durationSecs[i], prices[i], isFavorites[i]);
+                    if (found == 0)
+                    {
+                        Console.WriteLine($"{"№",-4} | {Fit("Назва треку", 22)} | {Fit("Виконавець", 18)} | {Fit("Альбом", 16)} | {Fit("Жанр", 13)} | {"Збіг у полях",-28}");
+                        Console.WriteLine(new string('-', 114));
+                    }
+                    Console.WriteLine($"{ids[i],-4} | {Fit(titles[i], 22)} | {Fit(artists[i], 18)} | {Fit(albums[i], 16)} | {Fit(genreName, 13)} | {matched,-28}");
                     found++;
                 }
             }
-            Console.WriteLine(found == 0 ? $"За запитом «{query}» нічого не знайдено." : $"Знайдено збігів: {found}.");
+            Console.WriteLine(found == 0 ? $"За запитом «{query}» нічого не знайдено." : $"Знайдено записів: {found}.");
         }
 
         static void AppendTrackRecord(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int[] releaseYears, int[] durationSecs, double[] prices, bool[] isFavorites, ref int count, ref int nextId, string title, string artist, string album, int genreId, int year, int duration, double price, bool favorite)
@@ -654,7 +693,7 @@ namespace MusicCollection
             Console.WriteLine($"x = {x}, arr[0] = {arr[0]:F2}");
         }
 
-        static void ShowAbout() => Console.WriteLine("Тема №7 — Музична колекція (Лабораторна робота №13, крок 3).");
+        static void ShowAbout() => Console.WriteLine("Тема №7 — Музична колекція (Лабораторна робота №13, фінал).");
 
         static void HandleTabulation()
         {
