@@ -21,7 +21,7 @@ namespace MusicCollection
                 switch (choice)
                 {
                     case "1": ShowAbout(); Pause(); break;
-                    case "2": ShowCostTabulation(); Pause(); break;
+                    case "2": HandleTabulation(); Pause(); break;
                     case "3": ShowListeningStatsTable(); Pause(); break;
                     case "0": running = false; Console.WriteLine("Роботу завершено. До побачення!"); break;
                     default: Console.WriteLine("Немає такого пункту. Спробуйте ще раз."); Pause(); break;
@@ -85,19 +85,29 @@ namespace MusicCollection
             Console.WriteLine(" 8. Вартість треку в грн (double)");
         }
 
-        static void ShowCostTabulation()
+        static double CalculateTrackCost(double durationMinutes)
+        {
+            return 12.5 * Math.Sqrt(durationMinutes) + 3.2 * durationMinutes;
+        }
+
+        static void HandleTabulation()
         {
             Console.WriteLine("=== Таблиця вартості треку залежно від тривалості ===");
-            double from = 1.5;
-            double to = 6.0;
-            double step = 0.5;
+            double from = ReadDouble("Введіть початкову тривалість (хв, 0.5-30): ", 0.5, 30.0);
+            double to = ReadDouble("Введіть кінцеву тривалість (хв, 0.5-60): ", from, 60.0);
+            double step = ReadDouble("Введіть крок табулювання (хв, 0.1-10): ", 0.1, 10.0);
+            Console.WriteLine();
+            PrintCostTabulation(from, to, step);
+        }
 
+        static void PrintCostTabulation(double from, double to, double step)
+        {
             Console.WriteLine($"{"Тривалість (хв)",-18} | {"Вартість (грн)",15}");
             Console.WriteLine(new string('-', 36));
 
             for (double x = from; x <= to + 1e-9; x += step)
             {
-                double y = 12.5 * Math.Sqrt(x) + 3.2 * x;
+                double y = CalculateTrackCost(x);
                 Console.WriteLine($"{x,-18:F2} | {y,15:F2}");
             }
         }
