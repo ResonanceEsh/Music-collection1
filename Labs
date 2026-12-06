@@ -22,7 +22,7 @@ namespace MusicCollection
                 {
                     case "1": ShowAbout(); Pause(); break;
                     case "2": HandleTabulation(); Pause(); break;
-                    case "3": ShowListeningStatsTable(); Pause(); break;
+                    case "3": HandleListeningStats(); Pause(); break;
                     case "0": running = false; Console.WriteLine("Роботу завершено. До побачення!"); break;
                     default: Console.WriteLine("Немає такого пункту. Спробуйте ще раз."); Pause(); break;
                 }
@@ -112,15 +112,22 @@ namespace MusicCollection
             }
         }
 
-        static void ShowListeningStatsTable()
+        static int CalculateListens(int genreIndex, int dayIndex)
+        {
+            return (genreIndex * 7 + dayIndex * 4) % 25 + 5;
+        }
+
+        static void HandleListeningStats()
         {
             Console.WriteLine("=== Статистика прослуховувань (жанри / дні) ===");
-
             int rows = ReadInt("Введіть кількість жанрів (рядків, 1-15): ", 1, 15);
             int cols = ReadInt("Введіть кількість днів (стовпців, 1-10): ", 1, 10);
-
             Console.WriteLine();
+            PrintListeningStatsTable(rows, cols);
+        }
 
+        static void PrintListeningStatsTable(int rows, int cols)
+        {
             int[] colTotals = new int[cols];
             int grandTotal = 0;
 
@@ -139,7 +146,7 @@ namespace MusicCollection
 
                 for (int col = 1; col <= cols; col++)
                 {
-                    int listens = (row * 7 + col * 4) % 25 + 5;
+                    int listens = CalculateListens(row, col);
                     rowTotal += listens;
                     colTotals[col - 1] += listens;
 
