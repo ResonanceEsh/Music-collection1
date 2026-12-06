@@ -37,6 +37,10 @@ namespace MusicCollection
                         PrintTrackPricesTable(trackPrices, count);
                         Pause();
                         break;
+                    case "6":
+                        ShowCollectionStatistics(trackPrices, count);
+                        Pause();
+                        break;
                     case "0": running = false; Console.WriteLine("Роботу завершено. До побачення!"); break;
                     default: Console.WriteLine("Немає такого пункту. Спробуйте ще раз."); Pause(); break;
                 }
@@ -51,6 +55,7 @@ namespace MusicCollection
             Console.WriteLine("3 - статистика прослуховувань за жанрами та днями (таблиця)");
             Console.WriteLine("4 - додати вартість треку до сховища");
             Console.WriteLine("5 - показати всі вартості треків");
+            Console.WriteLine("6 - показати статистику вартості колекції");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -111,6 +116,56 @@ namespace MusicCollection
             {
                 Console.WriteLine($"{i + 1,-6} | {prices[i],16:F2}");
             }
+        }
+
+        static void FindMaxPrice(double[] prices, int count, out double maxPrice, out int maxNumber)
+        {
+            if (count == 0)
+            {
+                maxPrice = 0;
+                maxNumber = 0;
+                return;
+            }
+
+            maxPrice = prices[0];
+            maxNumber = 1;
+
+            for (int i = 1; i < count; i++)
+            {
+                if (prices[i] > maxPrice)
+                {
+                    maxPrice = prices[i];
+                    maxNumber = i + 1;
+                }
+            }
+        }
+
+        static void CalculatePriceStats(double[] prices, int count, out double sum, out double average)
+        {
+            sum = 0;
+            for (int i = 0; i < count; i++)
+            {
+                sum += prices[i];
+            }
+            average = count > 0 ? sum / count : 0;
+        }
+
+        static void ShowCollectionStatistics(double[] prices, int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Немає даних для статистики: колекція порожня.");
+                return;
+            }
+
+            CalculatePriceStats(prices, count, out double totalSum, out double avgPrice);
+            FindMaxPrice(prices, count, out double maxPrice, out int maxNumber);
+
+            Console.WriteLine("=== Статистика вартості колекції ===");
+            Console.WriteLine($"Кількість записів: {count}");
+            Console.WriteLine($"Загальна вартість: {totalSum:F2} грн");
+            Console.WriteLine($"Середня вартість: {avgPrice:F2} грн");
+            Console.WriteLine($"Найдорожчий трек: №{maxNumber} ({maxPrice:F2} грн)");
         }
 
         static void ShowAbout()
