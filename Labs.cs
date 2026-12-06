@@ -30,7 +30,6 @@ namespace MusicCollection
 
             int count = 0;
             int nextId = 1;
-
             bool running = true;
 
             while (running)
@@ -127,29 +126,13 @@ namespace MusicCollection
 
         static int GetReleasePeriodIndex(int releaseYear)
         {
-            if (releaseYear <= 2005)
-            {
-                return 0;
-            }
-            if (releaseYear <= 2015)
-            {
-                return 1;
-            }
-            if (releaseYear <= 2020)
-            {
-                return 2;
-            }
+            if (releaseYear <= 2005) return 0;
+            if (releaseYear <= 2015) return 1;
+            if (releaseYear <= 2020) return 2;
             return 3;
         }
 
-        static double[,] BuildPivotGrid(
-            int[] trackGenreIds,
-            int[] releaseYears,
-            double[] prices,
-            int count,
-            int[] genreIds,
-            int genreCount,
-            bool sumPrices)
+        static double[,] BuildPivotGrid(int[] trackGenreIds, int[] releaseYears, double[] prices, int count, int[] genreIds, int genreCount, bool sumPrices)
         {
             const int PeriodColumns = 4;
             double[,] grid = new double[genreCount, PeriodColumns];
@@ -161,14 +144,7 @@ namespace MusicCollection
 
                 if (row >= 0 && col >= 0 && col < PeriodColumns)
                 {
-                    if (sumPrices)
-                    {
-                        grid[row, col] += prices[k];
-                    }
-                    else
-                    {
-                        grid[row, col] += 1;
-                    }
+                    grid[row, col] += sumPrices ? prices[k] : 1;
                 }
             }
 
@@ -182,32 +158,19 @@ namespace MusicCollection
             int cols = grid.GetLength(1);
 
             Console.Write($"{"Жанр \\ Період",-18}");
-            for (int j = 0; j < cols; j++)
-            {
-                Console.Write($" | {periodHeaders[j],11}");
-            }
+            for (int j = 0; j < cols; j++) Console.Write($" | {periodHeaders[j],11}");
             Console.WriteLine();
             Console.WriteLine(new string('-', 18 + cols * 14));
 
             for (int i = 0; i < rows; i++)
             {
                 Console.Write($"{genreNames[i],-18}");
-                for (int j = 0; j < cols; j++)
-                {
-                    Console.Write($" | {(int)grid[i, j],11}");
-                }
+                for (int j = 0; j < cols; j++) Console.Write($" | {(int)grid[i, j],11}");
                 Console.WriteLine();
             }
         }
 
-        static void HandlePivotTableMenu(
-            int[] trackGenreIds,
-            int[] releaseYears,
-            double[] prices,
-            int count,
-            int[] genreIds,
-            string[] genreNames,
-            int genreCount)
+        static void HandlePivotTableMenu(int[] trackGenreIds, int[] releaseYears, double[] prices, int count, int[] genreIds, string[] genreNames, int genreCount)
         {
             if (genreCount == 0)
             {
@@ -276,14 +239,8 @@ namespace MusicCollection
                 if (input != null)
                 {
                     string normalized = input.Trim().ToLower();
-                    if (normalized == "так" || normalized == "т" || normalized == "+")
-                    {
-                        return true;
-                    }
-                    if (normalized == "ні" || normalized == "н" || normalized == "-")
-                    {
-                        return false;
-                    }
+                    if (normalized == "так" || normalized == "т" || normalized == "+") return true;
+                    if (normalized == "ні" || normalized == "н" || normalized == "-") return false;
                 }
                 Console.WriteLine("Помилка: введіть «так» або «ні».");
             }
@@ -293,11 +250,7 @@ namespace MusicCollection
         {
             Console.Write($"{prompt} [{currentValue}]: ");
             string input = Console.ReadLine();
-            if (string.IsNullOrWhiteSpace(input))
-            {
-                return currentValue;
-            }
-            return input.Trim();
+            return string.IsNullOrWhiteSpace(input) ? currentValue : input.Trim();
         }
 
         static int ReadOptionalInt(string prompt, int currentValue, int min, int max)
@@ -306,14 +259,8 @@ namespace MusicCollection
             {
                 Console.Write($"{prompt} [{currentValue}]: ");
                 string input = Console.ReadLine();
-                if (string.IsNullOrWhiteSpace(input))
-                {
-                    return currentValue;
-                }
-                if (int.TryParse(input, out int value) && value >= min && value <= max)
-                {
-                    return value;
-                }
+                if (string.IsNullOrWhiteSpace(input)) return currentValue;
+                if (int.TryParse(input, out int value) && value >= min && value <= max) return value;
                 Console.WriteLine($"Помилка: введіть ціле число від {min} до {max} або натисніть Enter.");
             }
         }
@@ -324,14 +271,8 @@ namespace MusicCollection
             {
                 Console.Write($"{prompt} [{currentValue:F2}]: ");
                 string input = Console.ReadLine();
-                if (string.IsNullOrWhiteSpace(input))
-                {
-                    return currentValue;
-                }
-                if (double.TryParse(input, out double value) && value >= min && value <= max)
-                {
-                    return value;
-                }
+                if (string.IsNullOrWhiteSpace(input)) return currentValue;
+                if (double.TryParse(input, out double value) && value >= min && value <= max) return value;
                 Console.WriteLine($"Помилка: введіть число від {min} до {max} або натисніть Enter.");
             }
         }
@@ -343,19 +284,10 @@ namespace MusicCollection
             {
                 Console.Write($"{prompt} [{currentText}]: ");
                 string input = Console.ReadLine();
-                if (string.IsNullOrWhiteSpace(input))
-                {
-                    return currentValue;
-                }
+                if (string.IsNullOrWhiteSpace(input)) return currentValue;
                 string normalized = input.Trim().ToLower();
-                if (normalized == "так" || normalized == "т" || normalized == "+")
-                {
-                    return true;
-                }
-                if (normalized == "ні" || normalized == "н" || normalized == "-")
-                {
-                    return false;
-                }
+                if (normalized == "так" || normalized == "т" || normalized == "+") return true;
+                if (normalized == "ні" || normalized == "н" || normalized == "-") return false;
                 Console.WriteLine("Помилка: введіть «так», «ні» або натисніть Enter.");
             }
         }
@@ -364,10 +296,7 @@ namespace MusicCollection
         {
             for (int i = 0; i < genreCount; i++)
             {
-                if (genreIds[i] == id)
-                {
-                    return i;
-                }
+                if (genreIds[i] == id) return i;
             }
             return -1;
         }
@@ -375,21 +304,14 @@ namespace MusicCollection
         static string GetGenreName(int[] genreIds, string[] genreNames, int genreCount, int id)
         {
             int index = FindGenreIndexById(genreIds, genreCount, id);
-            if (index >= 0)
-            {
-                return genreNames[index];
-            }
-            return "(невідомий)";
+            return index >= 0 ? genreNames[index] : "(невідомий)";
         }
 
         static bool HasActiveGenres(bool[] genreActive, int genreCount)
         {
             for (int i = 0; i < genreCount; i++)
             {
-                if (genreActive[i])
-                {
-                    return true;
-                }
+                if (genreActive[i]) return true;
             }
             return false;
         }
@@ -409,10 +331,7 @@ namespace MusicCollection
             int shown = 0;
             for (int i = 0; i < genreCount; i++)
             {
-                if (onlyActive && !genreActive[i])
-                {
-                    continue;
-                }
+                if (onlyActive && !genreActive[i]) continue;
                 string status = genreActive[i] ? "активний" : "вимкнено";
                 Console.WriteLine($"{genreIds[i],-6} | {genreNames[i],-22} | {status,12}");
                 shown++;
@@ -429,21 +348,10 @@ namespace MusicCollection
             }
         }
 
-        static bool AppendGenre(
-            int[] genreIds,
-            string[] genreNames,
-            bool[] genreActive,
-            ref int genreCount,
-            ref int nextGenreId,
-            int genreCapacity,
-            string name,
-            out int assignedId)
+        static bool AppendGenre(int[] genreIds, string[] genreNames, bool[] genreActive, ref int genreCount, ref int nextGenreId, int genreCapacity, string name, out int assignedId)
         {
             assignedId = -1;
-            if (genreCount == genreCapacity)
-            {
-                return false;
-            }
+            if (genreCount == genreCapacity) return false;
 
             for (int i = 0; i < genreCount; i++)
             {
@@ -463,13 +371,7 @@ namespace MusicCollection
             return true;
         }
 
-        static void AddGenreInteractive(
-            int[] genreIds,
-            string[] genreNames,
-            bool[] genreActive,
-            ref int genreCount,
-            ref int nextGenreId,
-            int genreCapacity)
+        static void AddGenreInteractive(int[] genreIds, string[] genreNames, bool[] genreActive, ref int genreCount, ref int nextGenreId, int genreCapacity)
         {
             if (genreCount == genreCapacity)
             {
@@ -514,13 +416,7 @@ namespace MusicCollection
             Console.WriteLine($"Жанр «{genreNames[index]}» (код {code}) тепер {state}.");
         }
 
-        static void HandleGenreDirectoryMenu(
-            int[] genreIds,
-            string[] genreNames,
-            bool[] genreActive,
-            ref int genreCount,
-            ref int nextGenreId,
-            int genreCapacity)
+        static void HandleGenreDirectoryMenu(int[] genreIds, string[] genreNames, bool[] genreActive, ref int genreCount, ref int nextGenreId, int genreCapacity)
         {
             Console.WriteLine("=== Керування довідником жанрів ===");
             Console.WriteLine("1 - переглянути всі жанри");
@@ -554,10 +450,7 @@ namespace MusicCollection
             {
                 int code = ReadInt("Оберіть код активного жанру: ", 1, int.MaxValue);
                 int index = FindGenreIndexById(genreIds, genreCount, code);
-                if (index >= 0 && genreActive[index])
-                {
-                    return code;
-                }
+                if (index >= 0 && genreActive[index]) return code;
                 Console.WriteLine("Помилка: вказаний код не існує або цей жанр вимкнено.");
             }
         }
@@ -570,17 +463,11 @@ namespace MusicCollection
             {
                 Console.Write($"Код жанру [{currentGenreId} — {currentName}] (Enter — без змін): ");
                 string input = Console.ReadLine();
-                if (string.IsNullOrWhiteSpace(input))
-                {
-                    return currentGenreId;
-                }
+                if (string.IsNullOrWhiteSpace(input)) return currentGenreId;
                 if (int.TryParse(input, out int code))
                 {
                     int index = FindGenreIndexById(genreIds, genreCount, code);
-                    if (index >= 0 && genreActive[index])
-                    {
-                        return code;
-                    }
+                    if (index >= 0 && genreActive[index]) return code;
                 }
                 Console.WriteLine("Помилка: введіть код активного жанру зі списку або натисніть Enter.");
             }
@@ -590,29 +477,12 @@ namespace MusicCollection
         {
             for (int i = 0; i < count; i++)
             {
-                if (ids[i] == id)
-                {
-                    return i;
-                }
+                if (ids[i] == id) return i;
             }
             return -1;
         }
 
-        static void EditTrack(
-            int[] ids,
-            string[] titles,
-            string[] artists,
-            string[] albums,
-            int[] trackGenreIds,
-            int[] releaseYears,
-            int[] durationSecs,
-            double[] prices,
-            bool[] isFavorites,
-            int count,
-            int[] genreIds,
-            string[] genreNames,
-            bool[] genreActive,
-            int genreCount)
+        static void EditTrack(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int[] releaseYears, int[] durationSecs, double[] prices, bool[] isFavorites, int count, int[] genreIds, string[] genreNames, bool[] genreActive, int genreCount)
         {
             if (count == 0)
             {
@@ -651,17 +521,7 @@ namespace MusicCollection
             Console.WriteLine($"\nЗапис №{ids[index]} успішно оновлено.");
         }
 
-        static void DeleteTrack(
-            int[] ids,
-            string[] titles,
-            string[] artists,
-            string[] albums,
-            int[] trackGenreIds,
-            int[] releaseYears,
-            int[] durationSecs,
-            double[] prices,
-            bool[] isFavorites,
-            ref int count)
+        static void DeleteTrack(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int[] releaseYears, int[] durationSecs, double[] prices, bool[] isFavorites, ref int count)
         {
             if (count == 0)
             {
@@ -703,20 +563,7 @@ namespace MusicCollection
             Console.WriteLine($"Трек №{id} успішно видалено. Залишилося записів: {count}.");
         }
 
-        static void CalculateCollectionSummary(
-            int[] ids,
-            int[] durationSecs,
-            double[] prices,
-            bool[] isFavorites,
-            int count,
-            out double totalPrice,
-            out double avgPrice,
-            out double maxPrice,
-            out int maxPriceId,
-            out double minPrice,
-            out int minPriceId,
-            out int totalDurationSeconds,
-            out int favoritesCount)
+        static void CalculateCollectionSummary(int[] ids, int[] durationSecs, double[] prices, bool[] isFavorites, int count, out double totalPrice, out double avgPrice, out double maxPrice, out int maxPriceId, out double minPrice, out int minPriceId, out int totalDurationSeconds, out int favoritesCount)
         {
             if (count == 0)
             {
@@ -743,18 +590,12 @@ namespace MusicCollection
             {
                 totalPrice += prices[i];
                 totalDurationSeconds += durationSecs[i];
-
-                if (isFavorites[i])
-                {
-                    favoritesCount++;
-                }
-
+                if (isFavorites[i]) favoritesCount++;
                 if (prices[i] > maxPrice)
                 {
                     maxPrice = prices[i];
                     maxPriceId = ids[i];
                 }
-
                 if (prices[i] < minPrice)
                 {
                     minPrice = prices[i];
@@ -765,12 +606,7 @@ namespace MusicCollection
             avgPrice = totalPrice / count;
         }
 
-        static void ShowCollectionSummary(
-            int[] ids,
-            int[] durationSecs,
-            double[] prices,
-            bool[] isFavorites,
-            int count)
+        static void ShowCollectionSummary(int[] ids, int[] durationSecs, double[] prices, bool[] isFavorites, int count)
         {
             if (count == 0)
             {
@@ -778,16 +614,7 @@ namespace MusicCollection
                 return;
             }
 
-            CalculateCollectionSummary(
-                ids, durationSecs, prices, isFavorites, count,
-                out double totalPrice,
-                out double avgPrice,
-                out double maxPrice,
-                out int maxPriceId,
-                out double minPrice,
-                out int minPriceId,
-                out int totalDurationSeconds,
-                out int favoritesCount);
+            CalculateCollectionSummary(ids, durationSecs, prices, isFavorites, count, out double totalPrice, out double avgPrice, out double maxPrice, out int maxPriceId, out double minPrice, out int minPriceId, out int totalDurationSeconds, out int favoritesCount);
 
             Console.WriteLine("=== Підсумки музичної колекції ===");
             Console.WriteLine($"Кількість записів у сховищі: {count}");
@@ -801,42 +628,18 @@ namespace MusicCollection
 
         static void PrintTableHeader()
         {
-            Console.WriteLine(
-                $"{"№",-4} | {"Назва треку",-22} | {"Виконавець",-18} | {"Альбом",-18} | {"Жанр",-14} | {"Рік",5} | {"Час",6} | {"Ціна (грн)",11} | {"Улюб.",6}");
+            Console.WriteLine($"{"№",-4} | {"Назва треку",-22} | {"Виконавець",-18} | {"Альбом",-18} | {"Жанр",-14} | {"Рік",5} | {"Час",6} | {"Ціна (грн)",11} | {"Улюб.",6}");
             Console.WriteLine(new string('-', 128));
         }
 
-        static void PrintTrackRow(
-            int id,
-            string title,
-            string artist,
-            string album,
-            string genreName,
-            int year,
-            int durationSec,
-            double price,
-            bool isFavorite)
+        static void PrintTrackRow(int id, string title, string artist, string album, string genreName, int year, int durationSec, double price, bool isFavorite)
         {
             string favMark = isFavorite ? "так" : "ні";
             string timeFormatted = FormatDuration(durationSec);
-            Console.WriteLine(
-                $"{id,-4} | {title,-22} | {artist,-18} | {album,-18} | {genreName,-14} | {year,5} | {timeFormatted,6} | {price,11:F2} | {favMark,6}");
+            Console.WriteLine($"{id,-4} | {title,-22} | {artist,-18} | {album,-18} | {genreName,-14} | {year,5} | {timeFormatted,6} | {price,11:F2} | {favMark,6}");
         }
 
-        static void HandleSearchMenu(
-            int[] ids,
-            string[] titles,
-            string[] artists,
-            string[] albums,
-            int[] trackGenreIds,
-            int[] releaseYears,
-            int[] durationSecs,
-            double[] prices,
-            bool[] isFavorites,
-            int count,
-            int[] genreIds,
-            string[] genreNames,
-            int genreCount)
+        static void HandleSearchMenu(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int[] releaseYears, int[] durationSecs, double[] prices, bool[] isFavorites, int count, int[] genreIds, string[] genreNames, int genreCount)
         {
             if (count == 0)
             {
@@ -874,32 +677,14 @@ namespace MusicCollection
             }
         }
 
-        static void SearchByText(
-            int[] ids,
-            string[] titles,
-            string[] artists,
-            string[] albums,
-            int[] trackGenreIds,
-            int[] releaseYears,
-            int[] durationSecs,
-            double[] prices,
-            bool[] isFavorites,
-            int count,
-            int[] genreIds,
-            string[] genreNames,
-            int genreCount,
-            string query)
+        static void SearchByText(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int[] releaseYears, int[] durationSecs, double[] prices, bool[] isFavorites, int count, int[] genreIds, string[] genreNames, int genreCount, string query)
         {
             int foundCount = 0;
-
             for (int i = 0; i < count; i++)
             {
                 if (titles[i].Contains(query) || artists[i].Contains(query))
                 {
-                    if (foundCount == 0)
-                    {
-                        PrintTableHeader();
-                    }
+                    if (foundCount == 0) PrintTableHeader();
                     string genreName = GetGenreName(genreIds, genreNames, genreCount, trackGenreIds[i]);
                     PrintTrackRow(ids[i], titles[i], artists[i], albums[i], genreName, releaseYears[i], durationSecs[i], prices[i], isFavorites[i]);
                     foundCount++;
@@ -917,22 +702,7 @@ namespace MusicCollection
             }
         }
 
-        static void SearchByPriceRange(
-            int[] ids,
-            string[] titles,
-            string[] artists,
-            string[] albums,
-            int[] trackGenreIds,
-            int[] releaseYears,
-            int[] durationSecs,
-            double[] prices,
-            bool[] isFavorites,
-            int count,
-            int[] genreIds,
-            string[] genreNames,
-            int genreCount,
-            double from,
-            double to)
+        static void SearchByPriceRange(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int[] releaseYears, int[] durationSecs, double[] prices, bool[] isFavorites, int count, int[] genreIds, string[] genreNames, int genreCount, double from, double to)
         {
             if (from > to)
             {
@@ -941,15 +711,11 @@ namespace MusicCollection
             }
 
             int foundCount = 0;
-
             for (int i = 0; i < count; i++)
             {
                 if (prices[i] >= from && prices[i] <= to)
                 {
-                    if (foundCount == 0)
-                    {
-                        PrintTableHeader();
-                    }
+                    if (foundCount == 0) PrintTableHeader();
                     string genreName = GetGenreName(genreIds, genreNames, genreCount, trackGenreIds[i]);
                     PrintTrackRow(ids[i], titles[i], artists[i], albums[i], genreName, releaseYears[i], durationSecs[i], prices[i], isFavorites[i]);
                     foundCount++;
@@ -967,22 +733,7 @@ namespace MusicCollection
             }
         }
 
-        static void SearchByYearRange(
-            int[] ids,
-            string[] titles,
-            string[] artists,
-            string[] albums,
-            int[] trackGenreIds,
-            int[] releaseYears,
-            int[] durationSecs,
-            double[] prices,
-            bool[] isFavorites,
-            int count,
-            int[] genreIds,
-            string[] genreNames,
-            int genreCount,
-            int from,
-            int to)
+        static void SearchByYearRange(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int[] releaseYears, int[] durationSecs, double[] prices, bool[] isFavorites, int count, int[] genreIds, string[] genreNames, int genreCount, int from, int to)
         {
             if (from > to)
             {
@@ -991,15 +742,11 @@ namespace MusicCollection
             }
 
             int foundCount = 0;
-
             for (int i = 0; i < count; i++)
             {
                 if (releaseYears[i] >= from && releaseYears[i] <= to)
                 {
-                    if (foundCount == 0)
-                    {
-                        PrintTableHeader();
-                    }
+                    if (foundCount == 0) PrintTableHeader();
                     string genreName = GetGenreName(genreIds, genreNames, genreCount, trackGenreIds[i]);
                     PrintTrackRow(ids[i], titles[i], artists[i], albums[i], genreName, releaseYears[i], durationSecs[i], prices[i], isFavorites[i]);
                     foundCount++;
@@ -1017,26 +764,7 @@ namespace MusicCollection
             }
         }
 
-        static void AppendTrackRecord(
-            int[] ids,
-            string[] titles,
-            string[] artists,
-            string[] albums,
-            int[] trackGenreIds,
-            int[] releaseYears,
-            int[] durationSecs,
-            double[] prices,
-            bool[] isFavorites,
-            ref int count,
-            ref int nextId,
-            string title,
-            string artist,
-            string album,
-            int genreId,
-            int year,
-            int duration,
-            double price,
-            bool favorite)
+        static void AppendTrackRecord(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int[] releaseYears, int[] durationSecs, double[] prices, bool[] isFavorites, ref int count, ref int nextId, string title, string artist, string album, int genreId, int year, int duration, double price, bool favorite)
         {
             ids[count] = nextId;
             titles[count] = title;
@@ -1047,28 +775,11 @@ namespace MusicCollection
             durationSecs[count] = duration;
             prices[count] = price;
             isFavorites[count] = favorite;
-
             count++;
             nextId++;
         }
 
-        static void AddTrack(
-            int[] ids,
-            string[] titles,
-            string[] artists,
-            string[] albums,
-            int[] trackGenreIds,
-            int[] releaseYears,
-            int[] durationSecs,
-            double[] prices,
-            bool[] isFavorites,
-            ref int count,
-            ref int nextId,
-            int capacity,
-            int[] genreIds,
-            string[] genreNames,
-            bool[] genreActive,
-            int genreCount)
+        static void AddTrack(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int[] releaseYears, int[] durationSecs, double[] prices, bool[] isFavorites, ref int count, ref int nextId, int capacity, int[] genreIds, string[] genreNames, bool[] genreActive, int genreCount)
         {
             if (count == capacity)
             {
@@ -1092,52 +803,21 @@ namespace MusicCollection
             double price = ReadDouble("Вартість треку в грн (0-10000): ", 0, 10000);
             bool favorite = ReadBool("Додати до улюблених? (так/ні): ");
 
-            AppendTrackRecord(
-                ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites,
-                ref count, ref nextId, title, artist, album, genreId, year, duration, price, favorite);
-
+            AppendTrackRecord(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites, ref count, ref nextId, title, artist, album, genreId, year, duration, price, favorite);
             Console.WriteLine($"\nТрек №{ids[count - 1]} «{title}» успішно додано до колекції.");
         }
 
-        static int EnsureGenreExists(
-            int[] genreIds,
-            string[] genreNames,
-            bool[] genreActive,
-            ref int genreCount,
-            ref int nextGenreId,
-            int genreCapacity,
-            string name)
+        static int EnsureGenreExists(int[] genreIds, string[] genreNames, bool[] genreActive, ref int genreCount, ref int nextGenreId, int genreCapacity, string name)
         {
             for (int i = 0; i < genreCount; i++)
             {
-                if (genreNames[i].ToLower() == name.ToLower())
-                {
-                    return genreIds[i];
-                }
+                if (genreNames[i].ToLower() == name.ToLower()) return genreIds[i];
             }
             AppendGenre(genreIds, genreNames, genreActive, ref genreCount, ref nextGenreId, genreCapacity, name, out int assignedId);
             return assignedId;
         }
 
-        static void SeedSampleTracks(
-            int[] ids,
-            string[] titles,
-            string[] artists,
-            string[] albums,
-            int[] trackGenreIds,
-            int[] releaseYears,
-            int[] durationSecs,
-            double[] prices,
-            bool[] isFavorites,
-            ref int count,
-            ref int nextId,
-            int capacity,
-            int[] genreIds,
-            string[] genreNames,
-            bool[] genreActive,
-            ref int genreCount,
-            ref int nextGenreId,
-            int genreCapacity)
+        static void SeedSampleTracks(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int[] releaseYears, int[] durationSecs, double[] prices, bool[] isFavorites, ref int count, ref int nextId, int capacity, int[] genreIds, string[] genreNames, bool[] genreActive, ref int genreCount, ref int nextGenreId, int genreCapacity)
         {
             int samplesCount = 6;
             if (count + samplesCount > capacity)
@@ -1151,18 +831,12 @@ namespace MusicCollection
             int hipHopId = EnsureGenreExists(genreIds, genreNames, genreActive, ref genreCount, ref nextGenreId, genreCapacity, "Хіп-хоп");
             int indieId = EnsureGenreExists(genreIds, genreNames, genreActive, ref genreCount, ref nextGenreId, genreCapacity, "Інді");
 
-            AppendTrackRecord(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites,
-                ref count, ref nextId, "Обійми", "Океан Ельзи", "Земля", rockId, 2013, 224, 45.00, true);
-            AppendTrackRecord(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites,
-                ref count, ref nextId, "Шум", "Go_A", "Шум", folkElectroId, 2021, 173, 38.50, true);
-            AppendTrackRecord(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites,
-                ref count, ref nextId, "Стефанія", "Kalush Orchestra", "Йо-Йо", hipHopId, 2022, 179, 42.00, false);
-            AppendTrackRecord(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites,
-                ref count, ref nextId, "Тримай", "Христина Соловій", "Жива вода", indieId, 2015, 208, 35.00, true);
-            AppendTrackRecord(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites,
-                ref count, ref nextId, "Кобза", "Тартак", "Система нервів", rockId, 2003, 246, 30.00, false);
-            AppendTrackRecord(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites,
-                ref count, ref nextId, "Пливе човен", "Один в каное", "Один в каное", indieId, 2016, 195, 40.00, true);
+            AppendTrackRecord(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites, ref count, ref nextId, "Обійми", "Океан Ельзи", "Земля", rockId, 2013, 224, 45.00, true);
+            AppendTrackRecord(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites, ref count, ref nextId, "Шум", "Go_A", "Шум", folkElectroId, 2021, 173, 38.50, true);
+            AppendTrackRecord(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites, ref count, ref nextId, "Стефанія", "Kalush Orchestra", "Йо-Йо", hipHopId, 2022, 179, 42.00, false);
+            AppendTrackRecord(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites, ref count, ref nextId, "Тримай", "Христина Соловій", "Жива вода", indieId, 2015, 208, 35.00, true);
+            AppendTrackRecord(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites, ref count, ref nextId, "Кобза", "Тартак", "Система нервів", rockId, 2003, 246, 30.00, false);
+            AppendTrackRecord(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites, ref count, ref nextId, "Пливе човен", "Один в каное", "Один в каное", indieId, 2016, 195, 40.00, true);
 
             Console.WriteLine($"Довідник жанрів заповнено, додано {samplesCount} тестових треків. Усього записів: {count}.");
         }
@@ -1174,20 +848,7 @@ namespace MusicCollection
             return $"{minutes}:{seconds:D2}";
         }
 
-        static void PrintAllTracks(
-            int[] ids,
-            string[] titles,
-            string[] artists,
-            string[] albums,
-            int[] trackGenreIds,
-            int[] releaseYears,
-            int[] durationSecs,
-            double[] prices,
-            bool[] isFavorites,
-            int count,
-            int[] genreIds,
-            string[] genreNames,
-            int genreCount)
+        static void PrintAllTracks(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int[] releaseYears, int[] durationSecs, double[] prices, bool[] isFavorites, int count, int[] genreIds, string[] genreNames, int genreCount)
         {
             if (count == 0)
             {
@@ -1205,17 +866,7 @@ namespace MusicCollection
             }
 
             Console.WriteLine(new string('-', 128));
-
-            CalculateCollectionSummary(
-                ids, durationSecs, prices, isFavorites, count,
-                out double totalPrice,
-                out double avgPrice,
-                out _,
-                out _,
-                out _,
-                out _,
-                out int totalSeconds,
-                out int favoritesCount);
+            CalculateCollectionSummary(ids, durationSecs, prices, isFavorites, count, out double totalPrice, out double avgPrice, out _, out _, out _, out _, out int totalSeconds, out int favoritesCount);
 
             Console.WriteLine($"Записів у колекції: {count} із {ids.Length} (улюблених: {favoritesCount})");
             Console.WriteLine($"Загальна тривалість колекції: {FormatDuration(totalSeconds)} ({totalSeconds} сек)");
@@ -1229,10 +880,7 @@ namespace MusicCollection
 
         static void ModifyArrayElement(double[] array)
         {
-            if (array.Length > 0)
-            {
-                array[0] += 100;
-            }
+            if (array.Length > 0) array[0] += 100;
         }
 
         static void RunPassingDemo()
@@ -1285,11 +933,9 @@ namespace MusicCollection
         {
             Console.WriteLine($"{"Тривалість (хв)",-18} | {"Вартість (грн)",15}");
             Console.WriteLine(new string('-', 36));
-
             for (double x = from; x <= to + 1e-9; x += step)
             {
-                double y = CalculateTrackCost(x);
-                Console.WriteLine($"{x,-18:F2} | {y,15:F2}");
+                Console.WriteLine($"{x,-18:F2} | {CalculateTrackCost(x),15:F2}");
             }
         }
 
@@ -1313,10 +959,7 @@ namespace MusicCollection
             int grandTotal = 0;
 
             Console.Write($"{"Жанр \\ День",-14}");
-            for (int col = 1; col <= cols; col++)
-            {
-                Console.Write($"{"День " + col,9}");
-            }
+            for (int col = 1; col <= cols; col++) Console.Write($"{"День " + col,9}");
             Console.WriteLine($"{"Разом",10}");
             Console.WriteLine(new string('-', 14 + cols * 9 + 10));
 
@@ -1324,26 +967,20 @@ namespace MusicCollection
             {
                 int rowTotal = 0;
                 Console.Write($"{"Жанр №" + row,-14}");
-
                 for (int col = 1; col <= cols; col++)
                 {
                     int listens = CalculateListens(row, col);
                     rowTotal += listens;
                     colTotals[col - 1] += listens;
-
                     Console.Write($"{listens,9}");
                 }
-
                 grandTotal += rowTotal;
                 Console.WriteLine($"{rowTotal,10}");
             }
 
             Console.WriteLine(new string('-', 14 + cols * 9 + 10));
             Console.Write($"{"Разом",-14}");
-            for (int col = 0; col < cols; col++)
-            {
-                Console.Write($"{colTotals[col],9}");
-            }
+            for (int col = 0; col < cols; col++) Console.Write($"{colTotals[col],9}");
             Console.WriteLine($"{grandTotal,10}");
         }
 
