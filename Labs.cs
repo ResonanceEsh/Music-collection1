@@ -41,6 +41,11 @@ namespace MusicCollection
                         ShowCollectionStatistics(trackPrices, count);
                         Pause();
                         break;
+                    case "7":
+                        int removeNumber = ReadInt("Введіть номер запису для видалення: ", 1, 1000);
+                        RemoveAt(trackPrices, ref count, removeNumber - 1);
+                        Pause();
+                        break;
                     case "0": running = false; Console.WriteLine("Роботу завершено. До побачення!"); break;
                     default: Console.WriteLine("Немає такого пункту. Спробуйте ще раз."); Pause(); break;
                 }
@@ -56,6 +61,7 @@ namespace MusicCollection
             Console.WriteLine("4 - додати вартість треку до сховища");
             Console.WriteLine("5 - показати всі вартості треків");
             Console.WriteLine("6 - показати статистику вартості колекції");
+            Console.WriteLine("7 - видалити запис за номером");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -98,6 +104,22 @@ namespace MusicCollection
             prices[count] = newPrice;
             count++;
             Console.WriteLine("Вартість треку успішно додано.");
+        }
+
+        static void RemoveAt(double[] values, ref int count, int index)
+        {
+            if (index < 0 || index >= count)
+            {
+                Console.WriteLine("Помилка: запису з таким номером не існує.");
+                return;
+            }
+
+            for (int i = index; i < count - 1; i++)
+            {
+                values[i] = values[i + 1];
+            }
+            count--;
+            Console.WriteLine($"Запис №{index + 1} видалено. Залишилося записів: {count}.");
         }
 
         static void PrintTrackPricesTable(double[] prices, int count)
