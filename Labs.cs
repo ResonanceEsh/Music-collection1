@@ -222,9 +222,18 @@ namespace MusicCollection
                 return;
             }
 
-            double[,] grid = BuildPivotGrid(trackGenreIds, releaseYears, prices, count, genreIds, genreCount, false);
-            Console.WriteLine("=== Зведена таблиця: кількість треків за жанрами та роками ===");
-            PrintPivotTable(grid, genreNames, false);
+            Console.WriteLine("=== Режим зведеної таблиці ===");
+            Console.WriteLine("1 - кількість треків (шт.)");
+            Console.WriteLine("2 - сумарна вартість треків (грн)");
+            int mode = ReadInt("Оберіть показник (1 або 2): ", 1, 2);
+            bool sumPrices = mode == 2;
+            Console.WriteLine();
+
+            double[,] grid = BuildPivotGrid(trackGenreIds, releaseYears, prices, count, genreIds, genreCount, sumPrices);
+            Console.WriteLine(sumPrices
+                ? "=== Зведена таблиця: вартість треків (грн) за жанрами та роками ==="
+                : "=== Зведена таблиця: кількість треків за жанрами та роками ===");
+            PrintPivotTable(grid, genreNames, sumPrices);
         }
 
         static string ReadText(string prompt)
