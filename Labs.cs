@@ -48,61 +48,96 @@ class Program
         while (true)
         {
             Console.WriteLine("\n==========================================");
-            Console.WriteLine("   МУЗИЧНА КОЛЕКЦІЯ");
+            Console.WriteLine("   МУЗИЧНА КОЛЕКЦІЯ — ВХІД У СИСТЕМУ");
             Console.WriteLine("==========================================");
-            Console.WriteLine("1. Переглянути всі музичні треки");
-            Console.WriteLine("2. Пошук треків за текстом (без регістру)");
-            Console.WriteLine("3. Зведена таблиця (жанри × роки випуску)");
-            Console.WriteLine("4. Додати новий трек");
-            Console.WriteLine("5. Редагувати трек");
-            Console.WriteLine("6. Видалити трек");
-            Console.WriteLine("7. Керування довідником жанрів");
-            Console.WriteLine("8. Дослід кодів символів (Unicode / UTF-8)");
-            Console.WriteLine("9. Перевірка відбитка пароля (тест)");
-            Console.WriteLine("0. Вихід");
+            Console.WriteLine("1. Увійти");
+            Console.WriteLine("2. Зареєструватися");
+            Console.WriteLine("3. Дослід кодів символів (Unicode / UTF-8)");
+            Console.WriteLine("0. Вихід із програми");
 
-            int choice = ReadInt("Оберіть дію: ", 0, 9);
-            if (choice == 0) break;
-
-            switch (choice)
+            int authChoice = ReadInt("Ваш вибір: ", 0, 3);
+            if (authChoice == 0)
             {
-                case 1:
-                    PrintAllTracks(trackIds, titles, artists, albums, trackGenreIds,
-                        releaseYears, durationsSec, prices, isFavorite, trackCount,
-                        genreIds, genreNames, genreCount);
-                    break;
-                case 2:
-                    SearchTracks(trackIds, titles, artists, albums, trackGenreIds,
-                        releaseYears, durationsSec, prices, isFavorite, trackCount,
-                        genreIds, genreNames, genreCount);
-                    break;
-                case 3:
-                    ShowPivotReport(trackGenreIds, releaseYears, prices, trackCount,
-                        genreIds, genreNames, genreCount);
-                    break;
-                case 4:
-                    AddTrack(trackIds, titles, artists, albums, trackGenreIds,
-                        releaseYears, durationsSec, prices, isFavorite, ref trackCount, ref nextTrackId,
-                        genreIds, genreNames, genreActive, genreCount);
-                    break;
-                case 5:
-                    EditTrack(trackIds, titles, artists, albums, trackGenreIds,
-                        releaseYears, durationsSec, prices, isFavorite, trackCount,
-                        genreIds, genreNames, genreActive, genreCount);
-                    break;
-                case 6:
-                    DeleteTrack(trackIds, titles, artists, albums, trackGenreIds,
-                        releaseYears, durationsSec, prices, isFavorite, ref trackCount);
-                    break;
-                case 7:
-                    ManageGenres(genreIds, genreNames, genreActive, ref genreCount, ref nextGenreId);
-                    break;
-                case 8:
-                    RunEncodingExperiment();
-                    break;
-                case 9:
-                    TestPasswordHash();
-                    break;
+                Console.WriteLine("Роботу завершено.");
+                break;
+            }
+
+            if (authChoice == 2)
+            {
+                RegisterUser(userIds, logins, passwordHashes, fullNames, roles, userActive,
+                    ref userCount, ref nextUserId);
+                continue;
+            }
+
+            if (authChoice == 3)
+            {
+                RunEncodingExperiment();
+                continue;
+            }
+
+            int currentUserIndex = LoginUser(logins, passwordHashes, userActive, userCount);
+            if (currentUserIndex == -1)
+            {
+                continue;
+            }
+
+            Console.WriteLine($"\nВітаємо, {fullNames[currentUserIndex]}! Ваша роль: {roles[currentUserIndex]}.");
+
+            while (true)
+            {
+                Console.WriteLine("\n------------------------------------------");
+                Console.WriteLine($"Користувач: {logins[currentUserIndex]} ({roles[currentUserIndex]})");
+                Console.WriteLine("------------------------------------------");
+                Console.WriteLine("1. Переглянути всі музичні треки");
+                Console.WriteLine("2. Пошук треків за текстом (без регістру)");
+                Console.WriteLine("3. Зведена таблиця (жанри × роки випуску)");
+                Console.WriteLine("4. Додати новий трек");
+                Console.WriteLine("5. Редагувати трек");
+                Console.WriteLine("6. Видалити трек");
+                Console.WriteLine("7. Керування довідником жанрів");
+                Console.WriteLine("8. Дослід кодів символів (Unicode / UTF-8)");
+                Console.WriteLine("0. Вийти з облікового запису");
+
+                int choice = ReadInt("Оберіть дію: ", 0, 8);
+                if (choice == 0) break;
+
+                switch (choice)
+                {
+                    case 1:
+                        PrintAllTracks(trackIds, titles, artists, albums, trackGenreIds,
+                            releaseYears, durationsSec, prices, isFavorite, trackCount,
+                            genreIds, genreNames, genreCount);
+                        break;
+                    case 2:
+                        SearchTracks(trackIds, titles, artists, albums, trackGenreIds,
+                            releaseYears, durationsSec, prices, isFavorite, trackCount,
+                            genreIds, genreNames, genreCount);
+                        break;
+                    case 3:
+                        ShowPivotReport(trackGenreIds, releaseYears, prices, trackCount,
+                            genreIds, genreNames, genreCount);
+                        break;
+                    case 4:
+                        AddTrack(trackIds, titles, artists, albums, trackGenreIds,
+                            releaseYears, durationsSec, prices, isFavorite, ref trackCount, ref nextTrackId,
+                            genreIds, genreNames, genreActive, genreCount);
+                        break;
+                    case 5:
+                        EditTrack(trackIds, titles, artists, albums, trackGenreIds,
+                            releaseYears, durationsSec, prices, isFavorite, trackCount,
+                            genreIds, genreNames, genreActive, genreCount);
+                        break;
+                    case 6:
+                        DeleteTrack(trackIds, titles, artists, albums, trackGenreIds,
+                            releaseYears, durationsSec, prices, isFavorite, ref trackCount);
+                        break;
+                    case 7:
+                        ManageGenres(genreIds, genreNames, genreActive, ref genreCount, ref nextGenreId);
+                        break;
+                    case 8:
+                        RunEncodingExperiment();
+                        break;
+                }
             }
         }
     }
@@ -159,12 +194,85 @@ class Program
         roles[0] = "адміністратор";
         userActive[0] = true;
         userCount = 1;
+
+        Console.WriteLine("[Система] Створено першого адміністратора: логін 'admin', пароль 'admin123'.");
     }
 
-    static void TestPasswordHash()
+    static bool RegisterUser(int[] userIds, string[] logins, int[] hashes,
+        string[] fullNames, string[] roles, bool[] userActive,
+        ref int userCount, ref int nextUserId)
     {
-        string pass = ReadPassword("Введіть тестовий пароль: ");
-        Console.WriteLine($"Обчислений числовий відбиток: {PasswordHash(pass)}");
+        Console.WriteLine("\n=== Реєстрація нового користувача ===");
+        if (userCount >= UserCapacity)
+        {
+            Console.WriteLine("Досягнуто ліміту користувачів у системі.");
+            return false;
+        }
+
+        string login = ReadValidatedText("Логін (3-20 символів, без пробілів): ", 3, 20, false);
+        if (login.Contains(" "))
+        {
+            Console.WriteLine("Помилка: логін не може містити пробіли.");
+            return false;
+        }
+
+        for (int i = 0; i < userCount; i++)
+        {
+            if (string.Equals(logins[i], login, StringComparison.OrdinalIgnoreCase))
+            {
+                Console.WriteLine("Такий логін уже зайнятий.");
+                return false;
+            }
+        }
+
+        string password = ReadPassword("Пароль (мінімум 4 символи): ");
+        if (password.Length < 4)
+        {
+            Console.WriteLine("Пароль закороткий.");
+            return false;
+        }
+
+        string confirm = ReadPassword("Повторіть пароль: ");
+        if (password != confirm)
+        {
+            Console.WriteLine("Паролі не збігаються.");
+            return false;
+        }
+
+        string fullName = ReadArtistName("Прізвище та ім'я (2-40 символів): ", 2, 40);
+
+        userIds[userCount] = nextUserId++;
+        logins[userCount] = login;
+        hashes[userCount] = PasswordHash(password);
+        fullNames[userCount] = fullName;
+        roles[userCount] = "користувач";
+        userActive[userCount] = true;
+        userCount++;
+
+        Console.WriteLine($"Користувача «{login}» успішно зареєстровано.");
+        return true;
+    }
+
+    static int LoginUser(string[] logins, int[] hashes, bool[] userActive, int userCount)
+    {
+        Console.WriteLine("\n=== Вхід у систему ===");
+        Console.Write("Логін: ");
+        string login = Normalize(Console.ReadLine() ?? "");
+        string password = ReadPassword("Пароль: ");
+        int enteredHash = PasswordHash(password);
+
+        for (int i = 0; i < userCount; i++)
+        {
+            if (string.Equals(logins[i], login, StringComparison.OrdinalIgnoreCase)
+                && hashes[i] == enteredHash
+                && userActive[i])
+            {
+                return i;
+            }
+        }
+
+        Console.WriteLine("Неправильний логін або пароль.");
+        return -1;
     }
 
     static void RunEncodingExperiment()
