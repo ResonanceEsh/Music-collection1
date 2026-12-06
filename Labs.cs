@@ -35,7 +35,7 @@ namespace MusicCollection
             while (running)
             {
                 ShowMenu();
-                string choice = Console.ReadLine();
+                string choice = Normalize(Console.ReadLine());
                 Console.WriteLine();
 
                 switch (choice)
@@ -122,6 +122,121 @@ namespace MusicCollection
             Console.WriteLine("13 - дослід: передавання за значенням і за посиланням");
             Console.WriteLine("0  - вихід");
             Console.Write("Ваш вибір: ");
+        }
+
+        static string Normalize(string input)
+        {
+            if (input == null) return "";
+            string result = input.Trim();
+            while (result.Contains("  "))
+            {
+                result = result.Replace("  ", " ");
+            }
+            return result;
+        }
+
+        static int CountLetters(string value)
+        {
+            int letters = 0;
+            for (int i = 0; i < value.Length; i++)
+            {
+                if (char.IsLetter(value[i])) letters++;
+            }
+            return letters;
+        }
+
+        static bool HasMinLetters(string value, int minLetters)
+        {
+            return CountLetters(value) >= minLetters;
+        }
+
+        static bool IsValidArtistName(string value)
+        {
+            if (CountLetters(value) < 2) return false;
+            for (int i = 0; i < value.Length; i++)
+            {
+                char c = value[i];
+                if (!char.IsLetter(c) && c != ' ' && c != '-' && c != '\'' && c != '’')
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        static string ReadNormalizedText(string prompt, int minLength, int maxLength, bool strictArtistCheck)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string value = Normalize(Console.ReadLine());
+                if (value.Length < minLength)
+                {
+                    Console.WriteLine($"Помилка: треба щонайменше {minLength} символи.");
+                    continue;
+                }
+                if (value.Length > maxLength)
+                {
+                    Console.WriteLine($"Помилка: не більше {maxLength} символів.");
+                    continue;
+                }
+                if (strictArtistCheck)
+                {
+                    if (!IsValidArtistName(value))
+                    {
+                        Console.WriteLine("Помилка: ім'я виконавця має містити щонайменше 2 літери та складатися лише з літер, пробілів, дефісів і апострофів.");
+                        continue;
+                    }
+                }
+                else
+                {
+                    if (!HasMinLetters(value, 2))
+                    {
+                        Console.WriteLine("Помилка: значення повинно містити щонайменше 2 літери.");
+                        continue;
+                    }
+                }
+                return value;
+            }
+        }
+
+        static string ReadOptionalNormalizedText(string prompt, string currentValue, int minLength, int maxLength, bool strictArtistCheck)
+        {
+            while (true)
+            {
+                Console.Write($"{prompt} [{currentValue}]: ");
+                string raw = Console.ReadLine();
+                if (string.IsNullOrWhiteSpace(raw)) return currentValue;
+
+                string value = Normalize(raw);
+                if (value.Length < minLength)
+                {
+                    Console.WriteLine($"Помилка: треба щонайменше {minLength} символи або натисніть Enter.");
+                    continue;
+                }
+                if (value.Length > maxLength)
+                {
+                    Console.WriteLine($"Помилка: не більше {maxLength} символів або натисніть Enter.");
+                    continue;
+                }
+                if (strictArtistCheck)
+                {
+                    if (!IsValidArtistName(value))
+                    {
+                        Console.WriteLine("Помилка: ім'я виконавця має містити щонайменше 2 літери та складатися лише з літер, пробілів, дефісів і апострофів.");
+                        continue;
+                    }
+                }
+                else
+                {
+                    if (!HasMinLetters(value, 2))
+                    {
+                        Console.WriteLine("Помилка: значення повинно містити щонайменше 2 літери.");
+                        continue;
+                    }
+                }
+                return value;
+            }
         }
 
         static int GetReleasePeriodIndex(int releaseYear)
@@ -236,26 +351,12 @@ namespace MusicCollection
             PrintPivotTable(grid, genreNames, sumPrices);
         }
 
-        static string ReadText(string prompt)
-        {
-            while (true)
-            {
-                Console.Write(prompt);
-                string input = Console.ReadLine();
-                if (!string.IsNullOrWhiteSpace(input))
-                {
-                    return input.Trim();
-                }
-                Console.WriteLine("Помилка: рядок не може бути порожнім.");
-            }
-        }
-
         static int ReadInt(string prompt, int min, int max)
         {
             while (true)
             {
                 Console.Write(prompt);
-                string input = Console.ReadLine();
+                string input = Normalize(Console.ReadLine());
                 if (int.TryParse(input, out int value) && value >= min && value <= max)
                 {
                     return value;
@@ -269,7 +370,7 @@ namespace MusicCollection
             while (true)
             {
                 Console.Write(prompt);
-                string input = Console.ReadLine();
+                string input = Normalize(Console.ReadLine());
                 if (double.TryParse(input, out double value) && value >= min && value <= max)
                 {
                     return value;
@@ -283,22 +384,11 @@ namespace MusicCollection
             while (true)
             {
                 Console.Write(prompt);
-                string input = Console.ReadLine();
-                if (input != null)
-                {
-                    string normalized = input.Trim().ToLower();
-                    if (normalized == "так" || normalized == "т" || normalized == "+") return true;
-                    if (normalized == "ні" || normalized == "н" || normalized == "-") return false;
-                }
+                string normalized = Normalize(Console.ReadLine()).ToLower();
+                if (normalized == "так" || normalized == "т" || normalized == "+") return true;
+                if (normalized == "ні" || normalized == "н" || normalized == "-") return false;
                 Console.WriteLine("Помилка: введіть «так» або «ні».");
             }
-        }
-
-        static string ReadOptionalText(string prompt, string currentValue)
-        {
-            Console.Write($"{prompt} [{currentValue}]: ");
-            string input = Console.ReadLine();
-            return string.IsNullOrWhiteSpace(input) ? currentValue : input.Trim();
         }
 
         static int ReadOptionalInt(string prompt, int currentValue, int min, int max)
@@ -306,9 +396,9 @@ namespace MusicCollection
             while (true)
             {
                 Console.Write($"{prompt} [{currentValue}]: ");
-                string input = Console.ReadLine();
-                if (string.IsNullOrWhiteSpace(input)) return currentValue;
-                if (int.TryParse(input, out int value) && value >= min && value <= max) return value;
+                string raw = Console.ReadLine();
+                if (string.IsNullOrWhiteSpace(raw)) return currentValue;
+                if (int.TryParse(Normalize(raw), out int value) && value >= min && value <= max) return value;
                 Console.WriteLine($"Помилка: введіть ціле число від {min} до {max} або натисніть Enter.");
             }
         }
@@ -318,9 +408,9 @@ namespace MusicCollection
             while (true)
             {
                 Console.Write($"{prompt} [{currentValue:F2}]: ");
-                string input = Console.ReadLine();
-                if (string.IsNullOrWhiteSpace(input)) return currentValue;
-                if (double.TryParse(input, out double value) && value >= min && value <= max) return value;
+                string raw = Console.ReadLine();
+                if (string.IsNullOrWhiteSpace(raw)) return currentValue;
+                if (double.TryParse(Normalize(raw), out double value) && value >= min && value <= max) return value;
                 Console.WriteLine($"Помилка: введіть число від {min} до {max} або натисніть Enter.");
             }
         }
@@ -331,9 +421,9 @@ namespace MusicCollection
             while (true)
             {
                 Console.Write($"{prompt} [{currentText}]: ");
-                string input = Console.ReadLine();
-                if (string.IsNullOrWhiteSpace(input)) return currentValue;
-                string normalized = input.Trim().ToLower();
+                string raw = Console.ReadLine();
+                if (string.IsNullOrWhiteSpace(raw)) return currentValue;
+                string normalized = Normalize(raw).ToLower();
                 if (normalized == "так" || normalized == "т" || normalized == "+") return true;
                 if (normalized == "ні" || normalized == "н" || normalized == "-") return false;
                 Console.WriteLine("Помилка: введіть «так», «ні» або натисніть Enter.");
@@ -399,11 +489,12 @@ namespace MusicCollection
         static bool AppendGenre(int[] genreIds, string[] genreNames, bool[] genreActive, ref int genreCount, ref int nextGenreId, int genreCapacity, string name, out int assignedId)
         {
             assignedId = -1;
-            if (genreCount == genreCapacity) return false;
+            string cleanName = Normalize(name);
+            if (genreCount == genreCapacity || cleanName.Length == 0) return false;
 
             for (int i = 0; i < genreCount; i++)
             {
-                if (genreNames[i].ToLower() == name.ToLower())
+                if (genreNames[i].ToLower() == cleanName.ToLower())
                 {
                     assignedId = genreIds[i];
                     return false;
@@ -411,7 +502,7 @@ namespace MusicCollection
             }
 
             genreIds[genreCount] = nextGenreId;
-            genreNames[genreCount] = name;
+            genreNames[genreCount] = cleanName;
             genreActive[genreCount] = true;
             assignedId = nextGenreId;
             genreCount++;
@@ -427,7 +518,7 @@ namespace MusicCollection
                 return;
             }
 
-            string name = ReadText("Введіть назву нового жанру: ");
+            string name = ReadNormalizedText("Введіть назву нового жанру: ", 2, 30, false);
             for (int i = 0; i < genreCount; i++)
             {
                 if (genreNames[i].ToLower() == name.ToLower())
@@ -471,7 +562,7 @@ namespace MusicCollection
             Console.WriteLine("2 - додати новий жанр");
             Console.WriteLine("3 - вимкнути або увімкнути жанр");
             Console.Write("Оберіть дію: ");
-            string subChoice = Console.ReadLine();
+            string subChoice = Normalize(Console.ReadLine());
             Console.WriteLine();
 
             switch (subChoice)
@@ -510,9 +601,9 @@ namespace MusicCollection
             while (true)
             {
                 Console.Write($"Код жанру [{currentGenreId} — {currentName}] (Enter — без змін): ");
-                string input = Console.ReadLine();
-                if (string.IsNullOrWhiteSpace(input)) return currentGenreId;
-                if (int.TryParse(input, out int code))
+                string raw = Console.ReadLine();
+                if (string.IsNullOrWhiteSpace(raw)) return currentGenreId;
+                if (int.TryParse(Normalize(raw), out int code))
                 {
                     int index = FindGenreIndexById(genreIds, genreCount, code);
                     if (index >= 0 && genreActive[index]) return code;
@@ -554,9 +645,9 @@ namespace MusicCollection
             PrintTrackRow(ids[index], titles[index], artists[index], albums[index], currentGenreName, releaseYears[index], durationSecs[index], prices[index], isFavorites[index]);
             Console.WriteLine("\nВведіть нові значення (порожній Enter залишає поле без змін):");
 
-            titles[index] = ReadOptionalText("Назва треку", titles[index]);
-            artists[index] = ReadOptionalText("Виконавець / гурт", artists[index]);
-            albums[index] = ReadOptionalText("Альбом", albums[index]);
+            titles[index] = ReadOptionalNormalizedText("Назва треку", titles[index], 2, 60, false);
+            artists[index] = ReadOptionalNormalizedText("Виконавець / гурт", artists[index], 2, 45, true);
+            albums[index] = ReadOptionalNormalizedText("Альбом", albums[index], 2, 45, false);
             if (HasActiveGenres(genreActive, genreCount))
             {
                 trackGenreIds[index] = ReadOptionalActiveGenreCode(genreIds, genreNames, genreActive, genreCount, trackGenreIds[index]);
@@ -700,13 +791,19 @@ namespace MusicCollection
             Console.WriteLine("2 - за діапазоном вартості (грн)");
             Console.WriteLine("3 - за діапазоном року випуску");
             Console.Write("Оберіть критерій пошуку: ");
-            string mode = Console.ReadLine();
+            string mode = Normalize(Console.ReadLine());
             Console.WriteLine();
 
             switch (mode)
             {
                 case "1":
-                    string query = ReadText("Введіть частину назви треку або виконавця: ");
+                    Console.Write("Введіть частину назви треку або виконавця: ");
+                    string query = Normalize(Console.ReadLine());
+                    if (query.Length == 0)
+                    {
+                        Console.WriteLine("Нічого шукати.");
+                        return;
+                    }
                     SearchByText(ids, titles, artists, albums, trackGenreIds, releaseYears, durationSecs, prices, isFavorites, count, genreIds, genreNames, genreCount, query);
                     break;
                 case "2":
@@ -815,9 +912,9 @@ namespace MusicCollection
         static void AppendTrackRecord(int[] ids, string[] titles, string[] artists, string[] albums, int[] trackGenreIds, int[] releaseYears, int[] durationSecs, double[] prices, bool[] isFavorites, ref int count, ref int nextId, string title, string artist, string album, int genreId, int year, int duration, double price, bool favorite)
         {
             ids[count] = nextId;
-            titles[count] = title;
-            artists[count] = artist;
-            albums[count] = album;
+            titles[count] = Normalize(title);
+            artists[count] = Normalize(artist);
+            albums[count] = Normalize(album);
             trackGenreIds[count] = genreId;
             releaseYears[count] = year;
             durationSecs[count] = duration;
@@ -842,9 +939,9 @@ namespace MusicCollection
             }
 
             Console.WriteLine("=== Додавання нового музичного треку ===");
-            string title = ReadText("Назва треку: ");
-            string artist = ReadText("Виконавець / гурт: ");
-            string album = ReadText("Альбом: ");
+            string title = ReadNormalizedText("Назва треку: ", 2, 60, false);
+            string artist = ReadNormalizedText("Виконавець / гурт: ", 2, 45, true);
+            string album = ReadNormalizedText("Альбом: ", 2, 45, false);
             int genreId = ReadActiveGenreCode(genreIds, genreNames, genreActive, genreCount);
             int year = ReadInt("Рік випуску (1900-2026): ", 1900, 2026);
             int duration = ReadInt("Тривалість у секундах (10-3600): ", 10, 3600);
@@ -857,11 +954,12 @@ namespace MusicCollection
 
         static int EnsureGenreExists(int[] genreIds, string[] genreNames, bool[] genreActive, ref int genreCount, ref int nextGenreId, int genreCapacity, string name)
         {
+            string cleanName = Normalize(name);
             for (int i = 0; i < genreCount; i++)
             {
-                if (genreNames[i].ToLower() == name.ToLower()) return genreIds[i];
+                if (genreNames[i].ToLower() == cleanName.ToLower()) return genreIds[i];
             }
-            AppendGenre(genreIds, genreNames, genreActive, ref genreCount, ref nextGenreId, genreCapacity, name, out int assignedId);
+            AppendGenre(genreIds, genreNames, genreActive, ref genreCount, ref nextGenreId, genreCapacity, cleanName, out int assignedId);
             return assignedId;
         }
 
