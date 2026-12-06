@@ -151,23 +151,62 @@ namespace MusicCollection
             return grid;
         }
 
-        static void PrintPivotGridBasic(double[,] grid, string[] genreNames)
+        static void PrintPivotTable(double[,] grid, string[] genreNames, bool sumPrices)
         {
             string[] periodHeaders = { "до 2005", "2006-2015", "2016-2020", "2021-2026" };
             int rows = grid.GetLength(0);
             int cols = grid.GetLength(1);
 
+            double[] colTotals = new double[cols];
+            double sumOfRowTotals = 0;
+
             Console.Write($"{"Жанр \\ Період",-18}");
             for (int j = 0; j < cols; j++) Console.Write($" | {periodHeaders[j],11}");
-            Console.WriteLine();
-            Console.WriteLine(new string('-', 18 + cols * 14));
+            Console.WriteLine($" | {"Разом",12}");
+            Console.WriteLine(new string('-', 18 + cols * 14 + 15));
 
             for (int i = 0; i < rows; i++)
             {
+                double rowTotal = 0;
                 Console.Write($"{genreNames[i],-18}");
-                for (int j = 0; j < cols; j++) Console.Write($" | {(int)grid[i, j],11}");
-                Console.WriteLine();
+
+                for (int j = 0; j < cols; j++)
+                {
+                    double cellValue = grid[i, j];
+                    rowTotal += cellValue;
+                    colTotals[j] += cellValue;
+                    Console.Write(sumPrices ? $" | {cellValue,11:F2}" : $" | {(int)cellValue,11}");
+                }
+
+                sumOfRowTotals += rowTotal;
+                Console.WriteLine(sumPrices ? $" | {rowTotal,12:F2}" : $" | {(int)rowTotal,12}");
             }
+
+            Console.WriteLine(new string('-', 18 + cols * 14 + 15));
+            Console.Write($"{"Разом",-18}");
+
+            double sumOfColTotals = 0;
+            for (int j = 0; j < cols; j++)
+            {
+                sumOfColTotals += colTotals[j];
+                Console.Write(sumPrices ? $" | {colTotals[j],11:F2}" : $" | {(int)colTotals[j],11}");
+            }
+
+            if (sumPrices)
+            {
+                Console.WriteLine($" | {sumOfRowTotals,12:F2}");
+                Console.WriteLine($"\nПеревірка підсумків: сума рядків = {sumOfRowTotals:F2} грн, сума стовпців = {sumOfColTotals:F2} грн.");
+            }
+            else
+            {
+                Console.WriteLine($" | {(int)sumOfRowTotals,12}");
+                Console.WriteLine($"\nПеревірка підсумків: сума рядків = {(int)sumOfRowTotals}, сума стовпців = {(int)sumOfColTotals}.");
+            }
+
+            bool isConsistent = Math.Abs(sumOfRowTotals - sumOfColTotals) < 1e-6;
+            Console.WriteLine(isConsistent
+                ? "Контроль пройдено: підсумки по рядках і стовпцях збігаються."
+                : "Помилка контролю: підсумки по рядках і стовпцях не збігаються!");
         }
 
         static void HandlePivotTableMenu(int[] trackGenreIds, int[] releaseYears, double[] prices, int count, int[] genreIds, string[] genreNames, int genreCount)
@@ -185,7 +224,7 @@ namespace MusicCollection
 
             double[,] grid = BuildPivotGrid(trackGenreIds, releaseYears, prices, count, genreIds, genreCount, false);
             Console.WriteLine("=== Зведена таблиця: кількість треків за жанрами та роками ===");
-            PrintPivotGridBasic(grid, genreNames);
+            PrintPivotTable(grid, genreNames, false);
         }
 
         static string ReadText(string prompt)
