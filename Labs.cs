@@ -703,6 +703,32 @@ namespace MusicCollection
             }
         }
 
+        static void HandleCsvMenu()
+        {
+            Console.WriteLine("=== Обмін даними у форматі CSV ===");
+            Console.WriteLine("1 - експорт колекції у tracks.csv");
+            Console.WriteLine("2 - імпорт записів із tracks.csv");
+            Console.Write("Ваш вибір: ");
+            string sub = (Console.ReadLine() ?? "").Trim();
+            Console.WriteLine();
+
+            if (sub == "1")
+            {
+                ExportCsv();
+            }
+            else if (sub == "2")
+            {
+                if (RequireAdmin())
+                {
+                    ImportCsv();
+                }
+            }
+            else
+            {
+                Console.WriteLine("Немає такого пункту.");
+            }
+        }
+
         static void ConfirmExitSave()
         {
             if (!hasUnsavedChanges) return;
@@ -869,7 +895,7 @@ namespace MusicCollection
                 Console.WriteLine("6 - [Адмін] керування довідником жанрів");
                 Console.WriteLine("7 - [Адмін] зберегти всі дані у файли");
                 Console.WriteLine("8 - [Адмін] завантажити всі дані з файлів");
-                Console.WriteLine("9 - експорт у CSV / імпорт із CSV");
+                Console.WriteLine("9 - експорт та імпорт CSV");
             }
             else
             {
@@ -917,10 +943,7 @@ namespace MusicCollection
                     LoadAllData();
                     break;
                 case "9":
-                    Console.Write("1 - експорт у CSV, 2 - імпорт із CSV: ");
-                    string sub = (Console.ReadLine() ?? "").Trim();
-                    if (sub == "1") ExportCsv();
-                    else if (sub == "2" && RequireAdmin()) ImportCsv();
+                    HandleCsvMenu();
                     break;
                 case "10":
                     ChangeOwnPassword();
