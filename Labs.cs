@@ -90,6 +90,83 @@ namespace MusicCollection
             return "\"" + value.Replace("\"", "\"\"") + "\"";
         }
 
+        static string[] SplitCsvLine(string line, char sep)
+        {
+            string[] temp = new string[16];
+            int fieldCount = 0;
+            StringBuilder current = new StringBuilder();
+            bool inQuotes = false;
+
+            for (int i = 0; i < line.Length; i++)
+            {
+                char c = line[i];
+                if (inQuotes)
+                {
+                    if (c == '"')
+                    {
+                        if (i + 1 < line.Length && line[i + 1] == '"')
+                        {
+                            current.Append('"');
+                            i++;
+                        }
+                        else
+                        {
+                            inQuotes = false;
+                        }
+                    }
+                    else
+                    {
+                        current.Append(c);
+                    }
+                }
+                else
+                {
+                    if (c == '"')
+                    {
+                        inQuotes = true;
+                    }
+                    else if (c == sep)
+                    {
+                        if (fieldCount < temp.Length)
+                        {
+                            temp[fieldCount++] = current.ToString();
+                        }
+                        current.Clear();
+                    }
+                    else
+                    {
+                        current.Append(c);
+                    }
+                }
+            }
+
+            if (inQuotes)
+            {
+                return new string[0];
+            }
+
+            if (fieldCount < temp.Length)
+            {
+                temp[fieldCount++] = current.ToString();
+            }
+
+            string[] result = new string[fieldCount];
+            for (int i = 0; i < fieldCount; i++)
+            {
+                result[i] = temp[i];
+            }
+            return result;
+        }
+
+        static bool IsGenreValid(int gId)
+        {
+            for (int i = 0; i < genreCount; i++)
+            {
+                if (refGenreIds[i] == gId) return true;
+            }
+            return false;
+        }
+
         static int PasswordHash(string password)
         {
             int hash = 7;
@@ -437,6 +514,100 @@ namespace MusicCollection
             }
         }
 
+        static void ImportCsv()
+        {
+            string path = PathTo("tracks.csv");
+            string[] lines;
+
+            try
+            {
+                lines = File.ReadAllLines(path, Encoding.UTF8);
+            }
+            catch (FileNotFoundException)
+            {
+                Console.WriteLine($"Файл імпорту не знайдено: {path}");
+                return;
+            }
+            catch (DirectoryNotFoundException)
+            {
+                Console.WriteLine("Папку із файлом імпорту не знайдено.");
+                return;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                Console.WriteLine("Немає прав доступу для читання файлу CSV.");
+                return;
+            }
+            catch (IOException e)
+            {
+                Console.WriteLine($"Не вдалося прочитати CSV: {e.Message}");
+                Console.WriteLine("Можливо, файл відкритий в Excel.");
+                return;
+            }
+
+            if (lines.Length == 0)
+            {
+                Console.WriteLine("Файл CSV порожній.");
+                return;
+            }
+
+            int startLine = 0;
+            string[] firstParts = SplitCsvLine(lines[0], CsvSeparator[0]);
+            if (firstParts.Length > 0 && !int.TryParse(firstParts[0].Trim(), out _))
+            {
+                startLine = 1;
+            }
+
+            int maxId = 0;
+            for (int i = 0; i < count; i++)
+            {
+                if (ids[i] > maxId) maxId = ids[i];
+            }
+
+            int imported = 0;
+            for (int i = startLine; i < lines.Length; i++)
+            {
+                if (string.IsNullOrWhiteSpace(lines[i])) continue;
+                if (count >= Capacity) break;
+
+                string[] parts = SplitCsvLine(lines[i], CsvSeparator[0]);
+                if (parts.Length != 9) continue;
+
+                if (!int.TryParse(parts[0].Trim(), out int csvId) || csvId <= 0) continue;
+                string title = SanitizeField(parts[1]);
+                string artist = SanitizeField(parts[2]);
+                string album = SanitizeField(parts[3]);
+                if (title.Length == 0 || artist.Length == 0) continue;
+
+                if (!int.TryParse(parts[4].Trim(), out int gId) || !IsGenreValid(gId)) continue;
+                if (!int.TryParse(parts[5].Trim(), out int year) || year < 1900 || year > 2026) continue;
+                if (!int.TryParse(parts[6].Trim(), out int duration) || duration < 10 || duration > 3600) continue;
+                if (!double.TryParse(parts[7].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double price) || price < 0 || price > 10000) continue;
+
+                string favRaw = parts[8].Trim().ToLower();
+                bool isFav = favRaw == "1" || favRaw == "так" || favRaw == "true";
+
+                int assignedId = maxId + 1;
+                ids[count] = assignedId;
+                titles[count] = title;
+                artists[count] = artist;
+                albums[count] = album;
+                genreIds[count] = gId;
+                releaseYears[count] = year;
+                durationSecs[count] = duration;
+                prices[count] = price;
+                isFavorites[count] = isFav;
+
+                maxId = assignedId;
+                count++;
+                imported++;
+            }
+
+            nextId = maxId + 1;
+            if (imported > 0) hasUnsavedChanges = true;
+            Console.WriteLine($"Імпортовано записів із CSV: {imported}.");
+        }
+
         static void ConfirmExitSave()
         {
             if (!hasUnsavedChanges) return;
@@ -603,13 +774,14 @@ namespace MusicCollection
                 Console.WriteLine("6 - [Адмін] керування довідником жанрів");
                 Console.WriteLine("7 - [Адмін] зберегти всі дані у файли");
                 Console.WriteLine("8 - [Адмін] завантажити всі дані з файлів");
+                Console.WriteLine("9 - експорт у CSV / імпорт із CSV");
             }
             else
             {
                 Console.WriteLine("7 - зберегти мої зміни у файли");
                 Console.WriteLine("8 - перечитати дані з файлів");
+                Console.WriteLine("9 - експорт колекції у CSV");
             }
-            Console.WriteLine("9 - експорт колекції у CSV");
             Console.WriteLine("10 - змінити власний пароль");
             Console.WriteLine("0 - вийти з облікового запису");
             Console.Write("Ваш вибір: ");
@@ -650,7 +822,10 @@ namespace MusicCollection
                     LoadAllData();
                     break;
                 case "9":
-                    ExportCsv();
+                    Console.Write("1 - експорт у CSV, 2 - імпорт із CSV: ");
+                    string sub = (Console.ReadLine() ?? "").Trim();
+                    if (sub == "1") ExportCsv();
+                    else if (sub == "2" && RequireAdmin()) ImportCsv();
                     break;
                 case "10":
                     ChangeOwnPassword();
