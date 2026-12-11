@@ -1,88 +1,38 @@
-using System;
-using System.Globalization;
-using System.IO;
-using System.Text;
-
-namespace MusicCollection
-{
-    internal class Program
-    {
-        const int Capacity = 100;
-        const int GenreCapacity = 30;
-        const int UserCapacity = 50;
-
-        static int[] ids = new int[Capacity];
-        static string[] titles = new string[Capacity];
-        static string[] artists = new string[Capacity];
-        static string[] albums = new string[Capacity];
-        static int[] genreIds = new int[Capacity];
-        static int[] releaseYears = new int[Capacity];
-        static int[] durationSecs = new int[Capacity];
-        static double[] prices = new double[Capacity];
-        static bool[] isFavorites = new bool[Capacity];
-        static int count = 0;
-        static int nextId = 1;
-
-        static int[] refGenreIds = new int[GenreCapacity];
-        static string[] refGenreNames = new string[GenreCapacity];
-        static string[] refGenreDescriptions = new string[GenreCapacity];
-        static bool[] refGenreActive = new bool[GenreCapacity];
-        static int genreCount = 0;
-        static int nextGenreId = 1;
-
-        static int[] userIds = new int[UserCapacity];
-        static string[] logins = new string[UserCapacity];
-        static int[] passwordHashes = new int[UserCapacity];
-        static string[] fullNames = new string[UserCapacity];
-        static string[] roles = new string[UserCapacity];
-        static bool[] userActive = new bool[UserCapacity];
-        static int userCount = 0;
-        static int nextUserId = 1;
-
-        static string PathTo(string name)
+static string GenreToLine(int i)
         {
-            return Path.Combine(AppContext.BaseDirectory, name);
+            return refGenreIds[i] + ";"
+                + refGenreNames[i] + ";"
+                + refGenreDescriptions[i] + ";"
+                + (refGenreActive[i] ? "1" : "0");
         }
 
-        static string TrackToLine(int i)
+        static void SaveGenres()
         {
-            return ids[i] + ";"
-                + titles[i] + ";"
-                + artists[i] + ";"
-                + albums[i] + ";"
-                + genreIds[i] + ";"
-                + releaseYears[i] + ";"
-                + durationSecs[i] + ";"
-                + prices[i].ToString(CultureInfo.InvariantCulture) + ";"
-                + (isFavorites[i] ? "1" : "0");
-        }
-
-        static void SaveTracks()
-        {
-            string path = PathTo("tracks.txt");
-            string[] lines = new string[count];
-            for (int i = 0; i < count; i++)
+            string path = PathTo("genres.txt");
+            string[] lines = new string[genreCount];
+            for (int i = 0; i < genreCount; i++)
             {
-                lines[i] = TrackToLine(i);
+                lines[i] = GenreToLine(i);
             }
 
             try
             {
                 File.WriteAllLines(path, lines, Encoding.UTF8);
-                Console.WriteLine($"Збережено треків: {count}.");
+                Console.WriteLine($"Збережено жанрів: {genreCount}.");
             }
             catch (IOException e)
             {
-                Console.WriteLine($"Не вдалося зберегти треки: {e.Message}");
+                Console.WriteLine($"Не вдалося зберегти жанри: {e.Message}");
             }
         }
 
-        static void LoadTracks()
+        static void LoadGenres()
         {
-            string path = PathTo("tracks.txt");
+            string path = PathTo("genres.txt");
             if (!File.Exists(path))
             {
-                Console.WriteLine("Файл треків не знайдено, починаємо з порожнього сховища.");
+                Console.WriteLine("Файл жанрів не знайдено, створюється базовий довідник.");
+                SeedDefaultGenres();
                 return;
             }
 
@@ -93,43 +43,124 @@ namespace MusicCollection
             }
             catch (IOException e)
             {
-                Console.WriteLine($"Не вдалося прочитати файл треків: {e.Message}");
+                Console.WriteLine($"Не вдалося прочитати файл жанрів: {e.Message}");
                 return;
             }
 
-            count = 0;
+            genreCount = 0;
             int maxId = 0;
 
             for (int i = 0; i < lines.Length; i++)
             {
                 if (lines[i].Trim().Length == 0) continue;
-                if (count == Capacity) break;
+                if (genreCount == GenreCapacity) break;
 
                 string[] parts = lines[i].Split(';');
-                if (parts.Length != 9) continue;
+                if (parts.Length != 4) continue;
+                if (!int.TryParse(parts[0], out int gId)) continue;
 
-                if (!int.TryParse(parts[0], out int id)) continue;
-                if (!int.TryParse(parts[4], out int gId)) continue;
-                if (!int.TryParse(parts[5], out int year)) continue;
-                if (!int.TryParse(parts[6], out int duration)) continue;
-                if (!double.TryParse(parts[7], NumberStyles.Float, CultureInfo.InvariantCulture, out double price)) continue;
+                refGenreIds[genreCount] = gId;
+                refGenreNames[genreCount] = parts[1];
+                refGenreDescriptions[genreCount] = parts[2];
+                refGenreActive[genreCount] = parts[3] == "1";
 
-                ids[count] = id;
-                titles[count] = parts[1];
-                artists[count] = parts[2];
-                albums[count] = parts[3];
-                genreIds[count] = gId;
-                releaseYears[count] = year;
-                durationSecs[count] = duration;
-                prices[count] = price;
-                isFavorites[count] = parts[8] == "1";
-
-                if (id > maxId) maxId = id;
-                count++;
+                if (gId > maxId) maxId = gId;
+                genreCount++;
             }
 
-            nextId = maxId + 1;
-            Console.WriteLine($"Завантажено треків: {count}.");
+            nextGenreId = maxId + 1;
+            Console.WriteLine($"Завантажено жанрів: {genreCount}.");
         }
-    }
-}
+
+        static string UserToLine(int i)
+        {
+            return userIds[i] + ";"
+                + logins[i] + ";"
+                + passwordHashes[i] + ";"
+                + fullNames[i] + ";"
+                + roles[i] + ";"
+                + (userActive[i] ? "1" : "0");
+        }
+
+        static void SaveUsers()
+        {
+            string path = PathTo("users.txt");
+            string[] lines = new string[userCount];
+            for (int i = 0; i < userCount; i++)
+            {
+                lines[i] = UserToLine(i);
+            }
+
+            try
+            {
+                File.WriteAllLines(path, lines, Encoding.UTF8);
+                Console.WriteLine($"Збережено користувачів: {userCount}.");
+            }
+            catch (IOException e)
+            {
+                Console.WriteLine($"Не вдалося зберегти користувачів: {e.Message}");
+            }
+        }
+
+        static void LoadUsers()
+        {
+            string path = PathTo("users.txt");
+            if (!File.Exists(path))
+            {
+                Console.WriteLine("Файл користувачів не знайдено, створюється адміністратор за замовчуванням.");
+                SeedDefaultAdmin();
+                return;
+            }
+
+            string[] lines;
+            try
+            {
+                lines = File.ReadAllLines(path, Encoding.UTF8);
+            }
+            catch (IOException e)
+            {
+                Console.WriteLine($"Не вдалося прочитати файл користувачів: {e.Message}");
+                return;
+            }
+
+            userCount = 0;
+            int maxId = 0;
+
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].Trim().Length == 0) continue;
+                if (userCount == UserCapacity) break;
+
+                string[] parts = lines[i].Split(';');
+                if (parts.Length != 6) continue;
+                if (!int.TryParse(parts[0], out int uId)) continue;
+                if (!int.TryParse(parts[2], out int hash)) continue;
+
+                userIds[userCount] = uId;
+                logins[userCount] = parts[1];
+                passwordHashes[userCount] = hash;
+                fullNames[userCount] = parts[3];
+                roles[userCount] = parts[4];
+                userActive[userCount] = parts[5] == "1";
+
+                if (uId > maxId) maxId = uId;
+                userCount++;
+            }
+
+            nextUserId = maxId + 1;
+            Console.WriteLine($"Завантажено користувачів: {userCount}.");
+        }
+
+        static void SaveAllData()
+        {
+            SaveGenres();
+            SaveUsers();
+            SaveTracks();
+        }
+
+        static void LoadAllData()
+        {
+            LoadGenres();
+            LoadUsers();
+            LoadTracks();
+        }
