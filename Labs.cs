@@ -39,7 +39,6 @@ namespace MusicCollection
         static int userCount = 0;
         static int nextUserId = 1;
 
-        static bool hasUnsavedChanges = false;
         static int currentUserIndex = -1;
 
         static void Main(string[] args)
@@ -48,7 +47,9 @@ namespace MusicCollection
             Console.InputEncoding = Encoding.UTF8;
 
             Console.WriteLine($"Папка даних застосунку: {AppContext.BaseDirectory}");
-            LoadAllData();
+            SeedDefaultGenres();
+            SeedDefaultAdmin();
+            LoadTracks();
             Console.WriteLine();
 
             bool appRunning = true;
@@ -64,7 +65,6 @@ namespace MusicCollection
                 }
             }
 
-            ConfirmExitSave();
             Console.WriteLine("Роботу завершено. До побачення!");
         }
 
@@ -97,7 +97,6 @@ namespace MusicCollection
             AddGenreRecord("Фолк-електро", "Поєднання етнічних мотивів та електроніки", true);
             AddGenreRecord("Хіп-хоп", "Ритмічна речитативна музика", true);
             AddGenreRecord("Інді", "Незалежна альтернативна сцена", true);
-            hasUnsavedChanges = true;
         }
 
         static void AddGenreRecord(string name, string desc, bool active)
@@ -121,160 +120,6 @@ namespace MusicCollection
             roles[0] = "адміністратор";
             userActive[0] = true;
             userCount = 1;
-            hasUnsavedChanges = true;
-        }
-
-        static string GenreToLine(int i)
-        {
-            return refGenreIds[i] + ";"
-                + SanitizeField(refGenreNames[i]) + ";"
-                + SanitizeField(refGenreDescriptions[i]) + ";"
-                + (refGenreActive[i] ? "1" : "0");
-        }
-
-        static void SaveGenres()
-        {
-            string path = PathTo("genres.txt");
-            string[] lines = new string[genreCount];
-            for (int i = 0; i < genreCount; i++)
-            {
-                lines[i] = GenreToLine(i);
-            }
-
-            try
-            {
-                File.WriteAllLines(path, lines, Encoding.UTF8);
-                Console.WriteLine($"Збережено жанрів: {genreCount}.");
-            }
-            catch (IOException e)
-            {
-                Console.WriteLine($"Не вдалося зберегти жанри: {e.Message}");
-            }
-        }
-
-        static void LoadGenres()
-        {
-            string path = PathTo("genres.txt");
-            if (!File.Exists(path))
-            {
-                Console.WriteLine("Файл жанрів не знайдено, створюється базовий довідник.");
-                SeedDefaultGenres();
-                return;
-            }
-
-            string[] lines;
-            try
-            {
-                lines = File.ReadAllLines(path, Encoding.UTF8);
-            }
-            catch (IOException e)
-            {
-                Console.WriteLine($"Не вдалося прочитати файл жанрів: {e.Message}");
-                return;
-            }
-
-            genreCount = 0;
-            int maxId = 0;
-
-            for (int i = 0; i < lines.Length; i++)
-            {
-                if (lines[i].Trim().Length == 0) continue;
-                if (genreCount == GenreCapacity) break;
-
-                string[] parts = lines[i].Split(';');
-                if (parts.Length != 4) continue;
-                if (!int.TryParse(parts[0], out int gId)) continue;
-
-                refGenreIds[genreCount] = gId;
-                refGenreNames[genreCount] = parts[1];
-                refGenreDescriptions[genreCount] = parts[2];
-                refGenreActive[genreCount] = parts[3] == "1";
-
-                if (gId > maxId) maxId = gId;
-                genreCount++;
-            }
-
-            nextGenreId = maxId + 1;
-            Console.WriteLine($"Завантажено жанрів: {genreCount}.");
-        }
-
-        static string UserToLine(int i)
-        {
-            return userIds[i] + ";"
-                + SanitizeField(logins[i]) + ";"
-                + passwordHashes[i] + ";"
-                + SanitizeField(fullNames[i]) + ";"
-                + SanitizeField(roles[i]) + ";"
-                + (userActive[i] ? "1" : "0");
-        }
-
-        static void SaveUsers()
-        {
-            string path = PathTo("users.txt");
-            string[] lines = new string[userCount];
-            for (int i = 0; i < userCount; i++)
-            {
-                lines[i] = UserToLine(i);
-            }
-
-            try
-            {
-                File.WriteAllLines(path, lines, Encoding.UTF8);
-                Console.WriteLine($"Збережено користувачів: {userCount}.");
-            }
-            catch (IOException e)
-            {
-                Console.WriteLine($"Не вдалося зберегти користувачів: {e.Message}");
-            }
-        }
-
-        static void LoadUsers()
-        {
-            string path = PathTo("users.txt");
-            if (!File.Exists(path))
-            {
-                Console.WriteLine("Файл користувачів не знайдено, створюється адміністратор за замовчуванням.");
-                SeedDefaultAdmin();
-                return;
-            }
-
-            string[] lines;
-            try
-            {
-                lines = File.ReadAllLines(path, Encoding.UTF8);
-            }
-            catch (IOException e)
-            {
-                Console.WriteLine($"Не вдалося прочитати файл користувачів: {e.Message}");
-                return;
-            }
-
-            userCount = 0;
-            int maxId = 0;
-
-            for (int i = 0; i < lines.Length; i++)
-            {
-                if (lines[i].Trim().Length == 0) continue;
-                if (userCount == UserCapacity) break;
-
-                string[] parts = lines[i].Split(';');
-                if (parts.Length != 6) continue;
-                if (!int.TryParse(parts[0], out int uId)) continue;
-                if (!int.TryParse(parts[2], out int hash)) continue;
-
-                userIds[userCount] = uId;
-                logins[userCount] = parts[1];
-                passwordHashes[userCount] = hash;
-                fullNames[userCount] = parts[3];
-                roles[userCount] = parts[4];
-                userActive[userCount] = parts[5] == "1";
-
-                if (uId > maxId) maxId = uId;
-                userCount++;
-            }
-
-            nextUserId = maxId + 1;
-            Console.WriteLine($"Завантажено користувачів: {userCount}.");
         }
 
         static string TrackToLine(int i)
@@ -363,39 +208,6 @@ namespace MusicCollection
 
             nextId = maxId + 1;
             Console.WriteLine($"Завантажено треків: {count}.");
-        }
-
-        static void SaveAllData()
-        {
-            SaveGenres();
-            SaveUsers();
-            SaveTracks();
-            hasUnsavedChanges = false;
-            Console.WriteLine("Усі три сутності успішно збережено у файли.");
-        }
-
-        static void LoadAllData()
-        {
-            LoadGenres();
-            LoadUsers();
-            LoadTracks();
-            hasUnsavedChanges = false;
-        }
-
-        static void ConfirmExitSave()
-        {
-            if (!hasUnsavedChanges) return;
-
-            Console.Write("Є незбережені зміни. Зберегти дані перед виходом? (так/ні): ");
-            string answer = (Console.ReadLine() ?? "").Trim().ToLower();
-            if (answer == "так" || answer == "т" || answer == "+")
-            {
-                SaveAllData();
-            }
-            else
-            {
-                Console.WriteLine("Незбережені зміни скасовано.");
-            }
         }
 
         static bool ShowAuthMenu()
@@ -500,7 +312,6 @@ namespace MusicCollection
             roles[userCount] = "користувач";
             userActive[userCount] = true;
             userCount++;
-            hasUnsavedChanges = true;
 
             Console.WriteLine($"Користувача «{login}» успішно зареєстровано.");
         }
@@ -534,10 +345,6 @@ namespace MusicCollection
         static void ShowMainMenu()
         {
             Console.WriteLine($"\n=== МУЗИЧНА КОЛЕКЦІЯ ({fullNames[currentUserIndex]} | {roles[currentUserIndex]}) ===");
-            if (hasUnsavedChanges)
-            {
-                Console.WriteLine("[!] Є незбережені зміни");
-            }
             Console.WriteLine("1 - показати всі треки колекції");
             Console.WriteLine("2 - пошук треків за назвою або виконавцем");
             if (IsAdmin())
@@ -546,13 +353,8 @@ namespace MusicCollection
                 Console.WriteLine("4 - [Адмін] редагувати трек");
                 Console.WriteLine("5 - [Адмін] видалити трек");
                 Console.WriteLine("6 - [Адмін] керування довідником жанрів");
-                Console.WriteLine("7 - [Адмін] зберегти всі дані у файли");
-                Console.WriteLine("8 - [Адмін] завантажити всі дані з файлів");
-            }
-            else
-            {
-                Console.WriteLine("7 - зберегти мої зміни у файли");
-                Console.WriteLine("8 - перечитати дані з файлів");
+                Console.WriteLine("7 - [Адмін] зберегти треки у файл");
+                Console.WriteLine("8 - [Адмін] завантажити треки з файлу");
             }
             Console.WriteLine("9 - змінити власний пароль");
             Console.WriteLine("0 - вийти з облікового запису");
@@ -582,16 +384,10 @@ namespace MusicCollection
                     if (RequireAdmin()) ManageGenres();
                     break;
                 case "7":
-                    SaveAllData();
+                    if (RequireAdmin()) SaveTracks();
                     break;
                 case "8":
-                    if (hasUnsavedChanges)
-                    {
-                        Console.Write("Є незбережені зміни. Перезаписати їх даними з файлів? (так/ні): ");
-                        string ans = (Console.ReadLine() ?? "").Trim().ToLower();
-                        if (ans != "так" && ans != "т" && ans != "+") break;
-                    }
-                    LoadAllData();
+                    if (RequireAdmin()) LoadTracks();
                     break;
                 case "9":
                     ChangeOwnPassword();
@@ -729,7 +525,6 @@ namespace MusicCollection
             prices[count] = price;
             isFavorites[count] = fav;
             count++;
-            hasUnsavedChanges = true;
 
             Console.WriteLine($"Трек «{title}» додано.");
         }
@@ -762,7 +557,6 @@ namespace MusicCollection
             artists[idx] = SanitizeField(ReadText($"Новий виконавець ({artists[idx]}): "));
             prices[idx] = ReadDouble($"Нова ціна ({prices[idx]:F2}): ", 0, 10000);
             isFavorites[idx] = ReadBool("Улюблений? (так/ні): ");
-            hasUnsavedChanges = true;
 
             Console.WriteLine("Запис оновлено.");
         }
@@ -804,7 +598,6 @@ namespace MusicCollection
                 isFavorites[i] = isFavorites[i + 1];
             }
             count--;
-            hasUnsavedChanges = true;
 
             Console.WriteLine("Трек видалено.");
         }
@@ -828,7 +621,6 @@ namespace MusicCollection
                 string name = ReadText("Назва жанру: ");
                 string desc = ReadText("Опис жанру: ");
                 AddGenreRecord(name, desc, true);
-                hasUnsavedChanges = true;
                 Console.WriteLine("Жанр додано.");
             }
         }
@@ -850,7 +642,6 @@ namespace MusicCollection
             }
 
             passwordHashes[currentUserIndex] = PasswordHash(newPass);
-            hasUnsavedChanges = true;
             Console.WriteLine("Пароль успішно змінено.");
         }
 
