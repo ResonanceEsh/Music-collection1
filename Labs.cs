@@ -47,7 +47,7 @@ namespace MusicCollection
             Console.InputEncoding = Encoding.UTF8;
 
             Console.WriteLine($"Папка даних застосунку: {AppContext.BaseDirectory}");
-            SeedDefaultGenres();
+            LoadGenres();
             SeedDefaultAdmin();
             LoadTracks();
             Console.WriteLine();
@@ -120,6 +120,80 @@ namespace MusicCollection
             roles[0] = "адміністратор";
             userActive[0] = true;
             userCount = 1;
+        }
+
+        static string GenreToLine(int i)
+        {
+            return refGenreIds[i] + ";"
+                + SanitizeField(refGenreNames[i]) + ";"
+                + SanitizeField(refGenreDescriptions[i]) + ";"
+                + (refGenreActive[i] ? "1" : "0");
+        }
+
+        static void SaveGenres()
+        {
+            string path = PathTo("genres.txt");
+            string[] lines = new string[genreCount];
+            for (int i = 0; i < genreCount; i++)
+            {
+                lines[i] = GenreToLine(i);
+            }
+
+            try
+            {
+                File.WriteAllLines(path, lines, Encoding.UTF8);
+                Console.WriteLine($"Збережено жанрів: {genreCount}.");
+            }
+            catch (IOException e)
+            {
+                Console.WriteLine($"Не вдалося зберегти жанри: {e.Message}");
+            }
+        }
+
+        static void LoadGenres()
+        {
+            string path = PathTo("genres.txt");
+            if (!File.Exists(path))
+            {
+                Console.WriteLine("Файл жанрів не знайдено, створюється базовий довідник.");
+                SeedDefaultGenres();
+                return;
+            }
+
+            string[] lines;
+            try
+            {
+                lines = File.ReadAllLines(path, Encoding.UTF8);
+            }
+            catch (IOException e)
+            {
+                Console.WriteLine($"Не вдалося прочитати файл жанрів: {e.Message}");
+                return;
+            }
+
+            genreCount = 0;
+            int maxId = 0;
+
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].Trim().Length == 0) continue;
+                if (genreCount == GenreCapacity) break;
+
+                string[] parts = lines[i].Split(';');
+                if (parts.Length != 4) continue;
+                if (!int.TryParse(parts[0], out int gId)) continue;
+
+                refGenreIds[genreCount] = gId;
+                refGenreNames[genreCount] = parts[1];
+                refGenreDescriptions[genreCount] = parts[2];
+                refGenreActive[genreCount] = parts[3] == "1";
+
+                if (gId > maxId) maxId = gId;
+                genreCount++;
+            }
+
+            nextGenreId = maxId + 1;
+            Console.WriteLine($"Завантажено жанрів: {genreCount}.");
         }
 
         static string TrackToLine(int i)
@@ -353,8 +427,8 @@ namespace MusicCollection
                 Console.WriteLine("4 - [Адмін] редагувати трек");
                 Console.WriteLine("5 - [Адмін] видалити трек");
                 Console.WriteLine("6 - [Адмін] керування довідником жанрів");
-                Console.WriteLine("7 - [Адмін] зберегти треки у файл");
-                Console.WriteLine("8 - [Адмін] завантажити треки з файлу");
+                Console.WriteLine("7 - [Адмін] зберегти жанри та треки у файли");
+                Console.WriteLine("8 - [Адмін] завантажити жанри та треки з файлів");
             }
             Console.WriteLine("9 - змінити власний пароль");
             Console.WriteLine("0 - вийти з облікового запису");
@@ -384,10 +458,18 @@ namespace MusicCollection
                     if (RequireAdmin()) ManageGenres();
                     break;
                 case "7":
-                    if (RequireAdmin()) SaveTracks();
+                    if (RequireAdmin())
+                    {
+                        SaveGenres();
+                        SaveTracks();
+                    }
                     break;
                 case "8":
-                    if (RequireAdmin()) LoadTracks();
+                    if (RequireAdmin())
+                    {
+                        LoadGenres();
+                        LoadTracks();
+                    }
                     break;
                 case "9":
                     ChangeOwnPassword();
