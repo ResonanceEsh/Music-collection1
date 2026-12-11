@@ -551,6 +551,23 @@ namespace MusicCollection
                 return;
             }
 
+            Console.WriteLine("Оберіть режим імпорту:");
+            Console.WriteLine("1 - додати записи до наявних у колекції");
+            Console.WriteLine("2 - замінити всі наявні записи даними з CSV");
+            Console.Write("Ваш вибір: ");
+            string mode = (Console.ReadLine() ?? "").Trim();
+            if (mode != "1" && mode != "2")
+            {
+                Console.WriteLine("Некоректний вибір режиму. Імпорт скасовано.");
+                return;
+            }
+
+            if (mode == "2")
+            {
+                count = 0;
+                nextId = 1;
+            }
+
             int startLine = 0;
             string[] firstParts = SplitCsvLine(lines[0], CsvSeparator[0]);
             if (firstParts.Length > 0 && !int.TryParse(firstParts[0].Trim(), out _))
@@ -558,36 +575,99 @@ namespace MusicCollection
                 startLine = 1;
             }
 
+            int readDataRows = 0;
+            int acceptedRows = 0;
+            int rejectedRows = 0;
+            int overflowRows = 0;
+            string[] rejectReasons = new string[lines.Length];
+
             int maxId = 0;
             for (int i = 0; i < count; i++)
             {
                 if (ids[i] > maxId) maxId = ids[i];
             }
 
-            int imported = 0;
             for (int i = startLine; i < lines.Length; i++)
             {
+                int fileLineNumber = i + 1;
                 if (string.IsNullOrWhiteSpace(lines[i])) continue;
-                if (count >= Capacity) break;
+
+                readDataRows++;
+
+                if (count >= Capacity)
+                {
+                    overflowRows++;
+                    continue;
+                }
 
                 string[] parts = SplitCsvLine(lines[i], CsvSeparator[0]);
-                if (parts.Length != 9) continue;
+                if (parts.Length == 0)
+                {
+                    rejectReasons[rejectedRows++] = $"рядок {fileLineNumber}: незакриті подвійні лапки";
+                    continue;
+                }
+                if (parts.Length != 9)
+                {
+                    rejectReasons[rejectedRows++] = $"рядок {fileLineNumber}: полів {parts.Length} замість 9";
+                    continue;
+                }
 
-                if (!int.TryParse(parts[0].Trim(), out int csvId) || csvId <= 0) continue;
+                if (!int.TryParse(parts[0].Trim(), out int csvId) || csvId <= 0)
+                {
+                    rejectReasons[rejectedRows++] = $"рядок {fileLineNumber}: «{parts[0]}» не є коректним ID";
+                    continue;
+                }
+
                 string title = SanitizeField(parts[1]);
                 string artist = SanitizeField(parts[2]);
                 string album = SanitizeField(parts[3]);
-                if (title.Length == 0 || artist.Length == 0) continue;
+                if (title.Length == 0 || artist.Length == 0)
+                {
+                    rejectReasons[rejectedRows++] = $"рядок {fileLineNumber}: порожня назва треку або виконавця";
+                    continue;
+                }
 
-                if (!int.TryParse(parts[4].Trim(), out int gId) || !IsGenreValid(gId)) continue;
-                if (!int.TryParse(parts[5].Trim(), out int year) || year < 1900 || year > 2026) continue;
-                if (!int.TryParse(parts[6].Trim(), out int duration) || duration < 10 || duration > 3600) continue;
-                if (!double.TryParse(parts[7].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double price) || price < 0 || price > 10000) continue;
+                if (!int.TryParse(parts[4].Trim(), out int gId) || !IsGenreValid(gId))
+                {
+                    rejectReasons[rejectedRows++] = $"рядок {fileLineNumber}: код жанру «{parts[4]}» не існує у довіднику";
+                    continue;
+                }
+
+                if (!int.TryParse(parts[5].Trim(), out int year) || year < 1900 || year > 2026)
+                {
+                    rejectReasons[rejectedRows++] = $"рядок {fileLineNumber}: рік «{parts[5]}» поза межами 1900–2026";
+                    continue;
+                }
+
+                if (!int.TryParse(parts[6].Trim(), out int duration) || duration < 10 || duration > 3600)
+                {
+                    rejectReasons[rejectedRows++] = $"рядок {fileLineNumber}: тривалість «{parts[6]}» поза межами 10–3600 сек";
+                    continue;
+                }
+
+                if (!double.TryParse(parts[7].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double price) || price < 0 || price > 10000)
+                {
+                    rejectReasons[rejectedRows++] = $"рядок {fileLineNumber}: ціна «{parts[7]}» не є коректним числом";
+                    continue;
+                }
 
                 string favRaw = parts[8].Trim().ToLower();
-                bool isFav = favRaw == "1" || favRaw == "так" || favRaw == "true";
+                bool isFav;
+                if (favRaw == "1" || favRaw == "так" || favRaw == "true")
+                {
+                    isFav = true;
+                }
+                else if (favRaw == "0" || favRaw == "ні" || favRaw == "false")
+                {
+                    isFav = false;
+                }
+                else
+                {
+                    rejectReasons[rejectedRows++] = $"рядок {fileLineNumber}: позначка улюбленого «{parts[8]}» не розпізнана";
+                    continue;
+                }
 
-                int assignedId = maxId + 1;
+                int assignedId = mode == "1" ? (maxId + 1) : csvId;
                 ids[count] = assignedId;
                 titles[count] = title;
                 artists[count] = artist;
@@ -598,14 +678,29 @@ namespace MusicCollection
                 prices[count] = price;
                 isFavorites[count] = isFav;
 
-                maxId = assignedId;
+                if (assignedId > maxId) maxId = assignedId;
                 count++;
-                imported++;
+                acceptedRows++;
             }
 
             nextId = maxId + 1;
-            if (imported > 0) hasUnsavedChanges = true;
-            Console.WriteLine($"Імпортовано записів із CSV: {imported}.");
+            if (acceptedRows > 0 || mode == "2")
+            {
+                hasUnsavedChanges = true;
+            }
+
+            Console.WriteLine("\n=== Звіт про імпорт CSV ===");
+            Console.WriteLine($"Прочитано рядків даних: {readDataRows}");
+            Console.WriteLine($"Прийнято: {acceptedRows}");
+            Console.WriteLine($"Відкинуто: {rejectedRows}");
+            for (int i = 0; i < rejectedRows; i++)
+            {
+                Console.WriteLine("  " + rejectReasons[i]);
+            }
+            if (overflowRows > 0)
+            {
+                Console.WriteLine($"Сховище заповнене ({Capacity} записів): поза межами залишилося рядків — {overflowRows}.");
+            }
         }
 
         static void ConfirmExitSave()
