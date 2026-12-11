@@ -39,6 +39,7 @@ namespace MusicCollection
         static int userCount = 0;
         static int nextUserId = 1;
 
+        static bool hasUnsavedChanges = false;
         static int currentUserIndex = -1;
 
         static void Main(string[] args)
@@ -63,6 +64,7 @@ namespace MusicCollection
                 }
             }
 
+            ConfirmExitSave();
             Console.WriteLine("Роботу завершено. До побачення!");
         }
 
@@ -95,6 +97,7 @@ namespace MusicCollection
             AddGenreRecord("Фолк-електро", "Поєднання етнічних мотивів та електроніки", true);
             AddGenreRecord("Хіп-хоп", "Ритмічна речитативна музика", true);
             AddGenreRecord("Інді", "Незалежна альтернативна сцена", true);
+            hasUnsavedChanges = true;
         }
 
         static void AddGenreRecord(string name, string desc, bool active)
@@ -118,6 +121,7 @@ namespace MusicCollection
             roles[0] = "адміністратор";
             userActive[0] = true;
             userCount = 1;
+            hasUnsavedChanges = true;
         }
 
         static string GenreToLine(int i)
@@ -366,6 +370,7 @@ namespace MusicCollection
             SaveGenres();
             SaveUsers();
             SaveTracks();
+            hasUnsavedChanges = false;
             Console.WriteLine("Усі три сутності успішно збережено у файли.");
         }
 
@@ -374,6 +379,23 @@ namespace MusicCollection
             LoadGenres();
             LoadUsers();
             LoadTracks();
+            hasUnsavedChanges = false;
+        }
+
+        static void ConfirmExitSave()
+        {
+            if (!hasUnsavedChanges) return;
+
+            Console.Write("Є незбережені зміни. Зберегти дані перед виходом? (так/ні): ");
+            string answer = (Console.ReadLine() ?? "").Trim().ToLower();
+            if (answer == "так" || answer == "т" || answer == "+")
+            {
+                SaveAllData();
+            }
+            else
+            {
+                Console.WriteLine("Незбережені зміни скасовано.");
+            }
         }
 
         static bool ShowAuthMenu()
@@ -478,6 +500,7 @@ namespace MusicCollection
             roles[userCount] = "користувач";
             userActive[userCount] = true;
             userCount++;
+            hasUnsavedChanges = true;
 
             Console.WriteLine($"Користувача «{login}» успішно зареєстровано.");
         }
@@ -511,6 +534,10 @@ namespace MusicCollection
         static void ShowMainMenu()
         {
             Console.WriteLine($"\n=== МУЗИЧНА КОЛЕКЦІЯ ({fullNames[currentUserIndex]} | {roles[currentUserIndex]}) ===");
+            if (hasUnsavedChanges)
+            {
+                Console.WriteLine("[!] Є незбережені зміни");
+            }
             Console.WriteLine("1 - показати всі треки колекції");
             Console.WriteLine("2 - пошук треків за назвою або виконавцем");
             if (IsAdmin())
@@ -558,6 +585,12 @@ namespace MusicCollection
                     SaveAllData();
                     break;
                 case "8":
+                    if (hasUnsavedChanges)
+                    {
+                        Console.Write("Є незбережені зміни. Перезаписати їх даними з файлів? (так/ні): ");
+                        string ans = (Console.ReadLine() ?? "").Trim().ToLower();
+                        if (ans != "так" && ans != "т" && ans != "+") break;
+                    }
                     LoadAllData();
                     break;
                 case "9":
@@ -696,6 +729,7 @@ namespace MusicCollection
             prices[count] = price;
             isFavorites[count] = fav;
             count++;
+            hasUnsavedChanges = true;
 
             Console.WriteLine($"Трек «{title}» додано.");
         }
@@ -728,6 +762,7 @@ namespace MusicCollection
             artists[idx] = SanitizeField(ReadText($"Новий виконавець ({artists[idx]}): "));
             prices[idx] = ReadDouble($"Нова ціна ({prices[idx]:F2}): ", 0, 10000);
             isFavorites[idx] = ReadBool("Улюблений? (так/ні): ");
+            hasUnsavedChanges = true;
 
             Console.WriteLine("Запис оновлено.");
         }
@@ -769,6 +804,7 @@ namespace MusicCollection
                 isFavorites[i] = isFavorites[i + 1];
             }
             count--;
+            hasUnsavedChanges = true;
 
             Console.WriteLine("Трек видалено.");
         }
@@ -792,6 +828,7 @@ namespace MusicCollection
                 string name = ReadText("Назва жанру: ");
                 string desc = ReadText("Опис жанру: ");
                 AddGenreRecord(name, desc, true);
+                hasUnsavedChanges = true;
                 Console.WriteLine("Жанр додано.");
             }
         }
@@ -813,6 +850,7 @@ namespace MusicCollection
             }
 
             passwordHashes[currentUserIndex] = PasswordHash(newPass);
+            hasUnsavedChanges = true;
             Console.WriteLine("Пароль успішно змінено.");
         }
 
