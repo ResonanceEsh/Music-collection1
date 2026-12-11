@@ -47,9 +47,7 @@ namespace MusicCollection
             Console.InputEncoding = Encoding.UTF8;
 
             Console.WriteLine($"Папка даних застосунку: {AppContext.BaseDirectory}");
-            LoadGenres();
-            SeedDefaultAdmin();
-            LoadTracks();
+            LoadAllData();
             Console.WriteLine();
 
             bool appRunning = true;
@@ -196,6 +194,85 @@ namespace MusicCollection
             Console.WriteLine($"Завантажено жанрів: {genreCount}.");
         }
 
+        static string UserToLine(int i)
+        {
+            return userIds[i] + ";"
+                + SanitizeField(logins[i]) + ";"
+                + passwordHashes[i] + ";"
+                + SanitizeField(fullNames[i]) + ";"
+                + SanitizeField(roles[i]) + ";"
+                + (userActive[i] ? "1" : "0");
+        }
+
+        static void SaveUsers()
+        {
+            string path = PathTo("users.txt");
+            string[] lines = new string[userCount];
+            for (int i = 0; i < userCount; i++)
+            {
+                lines[i] = UserToLine(i);
+            }
+
+            try
+            {
+                File.WriteAllLines(path, lines, Encoding.UTF8);
+                Console.WriteLine($"Збережено користувачів: {userCount}.");
+            }
+            catch (IOException e)
+            {
+                Console.WriteLine($"Не вдалося зберегти користувачів: {e.Message}");
+            }
+        }
+
+        static void LoadUsers()
+        {
+            string path = PathTo("users.txt");
+            if (!File.Exists(path))
+            {
+                Console.WriteLine("Файл користувачів не знайдено, створюється адміністратор за замовчуванням.");
+                SeedDefaultAdmin();
+                return;
+            }
+
+            string[] lines;
+            try
+            {
+                lines = File.ReadAllLines(path, Encoding.UTF8);
+            }
+            catch (IOException e)
+            {
+                Console.WriteLine($"Не вдалося прочитати файл користувачів: {e.Message}");
+                return;
+            }
+
+            userCount = 0;
+            int maxId = 0;
+
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].Trim().Length == 0) continue;
+                if (userCount == UserCapacity) break;
+
+                string[] parts = lines[i].Split(';');
+                if (parts.Length != 6) continue;
+                if (!int.TryParse(parts[0], out int uId)) continue;
+                if (!int.TryParse(parts[2], out int hash)) continue;
+
+                userIds[userCount] = uId;
+                logins[userCount] = parts[1];
+                passwordHashes[userCount] = hash;
+                fullNames[userCount] = parts[3];
+                roles[userCount] = parts[4];
+                userActive[userCount] = parts[5] == "1";
+
+                if (uId > maxId) maxId = uId;
+                userCount++;
+            }
+
+            nextUserId = maxId + 1;
+            Console.WriteLine($"Завантажено користувачів: {userCount}.");
+        }
+
         static string TrackToLine(int i)
         {
             return ids[i] + ";"
@@ -282,6 +359,21 @@ namespace MusicCollection
 
             nextId = maxId + 1;
             Console.WriteLine($"Завантажено треків: {count}.");
+        }
+
+        static void SaveAllData()
+        {
+            SaveGenres();
+            SaveUsers();
+            SaveTracks();
+            Console.WriteLine("Усі три сутності успішно збережено у файли.");
+        }
+
+        static void LoadAllData()
+        {
+            LoadGenres();
+            LoadUsers();
+            LoadTracks();
         }
 
         static bool ShowAuthMenu()
@@ -427,8 +519,13 @@ namespace MusicCollection
                 Console.WriteLine("4 - [Адмін] редагувати трек");
                 Console.WriteLine("5 - [Адмін] видалити трек");
                 Console.WriteLine("6 - [Адмін] керування довідником жанрів");
-                Console.WriteLine("7 - [Адмін] зберегти жанри та треки у файли");
-                Console.WriteLine("8 - [Адмін] завантажити жанри та треки з файлів");
+                Console.WriteLine("7 - [Адмін] зберегти всі дані у файли");
+                Console.WriteLine("8 - [Адмін] завантажити всі дані з файлів");
+            }
+            else
+            {
+                Console.WriteLine("7 - зберегти мої зміни у файли");
+                Console.WriteLine("8 - перечитати дані з файлів");
             }
             Console.WriteLine("9 - змінити власний пароль");
             Console.WriteLine("0 - вийти з облікового запису");
@@ -458,18 +555,10 @@ namespace MusicCollection
                     if (RequireAdmin()) ManageGenres();
                     break;
                 case "7":
-                    if (RequireAdmin())
-                    {
-                        SaveGenres();
-                        SaveTracks();
-                    }
+                    SaveAllData();
                     break;
                 case "8":
-                    if (RequireAdmin())
-                    {
-                        LoadGenres();
-                        LoadTracks();
-                    }
+                    LoadAllData();
                     break;
                 case "9":
                     ChangeOwnPassword();
