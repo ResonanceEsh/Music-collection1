@@ -10,6 +10,7 @@ namespace MusicCollection
         const int Capacity = 100;
         const int GenreCapacity = 30;
         const int UserCapacity = 50;
+        const string CsvSeparator = ";";
 
         static int[] ids = new int[Capacity];
         static string[] titles = new string[Capacity];
@@ -76,6 +77,17 @@ namespace MusicCollection
         static string SanitizeField(string value)
         {
             return value.Replace(";", ",").Trim();
+        }
+
+        static string EscapeCsv(string value)
+        {
+            if (value == null) return "";
+            bool needQuotes = value.Contains(CsvSeparator)
+                || value.Contains("\"")
+                || value.Contains("\n")
+                || value.Contains("\r");
+            if (!needQuotes) return value;
+            return "\"" + value.Replace("\"", "\"\"") + "\"";
         }
 
         static int PasswordHash(string password)
@@ -382,6 +394,49 @@ namespace MusicCollection
             hasUnsavedChanges = false;
         }
 
+        static void ExportCsv()
+        {
+            string path = PathTo("tracks.csv");
+            string[] lines = new string[count + 1];
+            lines[0] = string.Join(CsvSeparator,
+                "Номер", "Назва треку", "Виконавець", "Альбом",
+                "Код жанру", "Рік випуску", "Тривалість (сек)", "Вартість (грн)", "Улюблений");
+
+            for (int i = 0; i < count; i++)
+            {
+                lines[i + 1] = string.Join(CsvSeparator,
+                    ids[i].ToString(),
+                    EscapeCsv(titles[i]),
+                    EscapeCsv(artists[i]),
+                    EscapeCsv(albums[i]),
+                    genreIds[i].ToString(),
+                    releaseYears[i].ToString(),
+                    durationSecs[i].ToString(),
+                    prices[i].ToString("F2", CultureInfo.InvariantCulture),
+                    isFavorites[i] ? "1" : "0");
+            }
+
+            try
+            {
+                File.WriteAllLines(path, lines, Encoding.UTF8);
+                Console.WriteLine($"Вивантажено записів у CSV: {count}");
+                Console.WriteLine($"Файл: {path}");
+            }
+            catch (DirectoryNotFoundException)
+            {
+                Console.WriteLine("Помилка експорту: папку для збереження файлу не знайдено.");
+            }
+            catch (UnauthorizedAccessException)
+            {
+                Console.WriteLine("Помилка експорту: немає прав доступу для запису у файл.");
+            }
+            catch (IOException e)
+            {
+                Console.WriteLine($"Не вдалося записати CSV: {e.Message}");
+                Console.WriteLine("Можливо, файл відкритий в Excel або іншій програмі.");
+            }
+        }
+
         static void ConfirmExitSave()
         {
             if (!hasUnsavedChanges) return;
@@ -554,7 +609,8 @@ namespace MusicCollection
                 Console.WriteLine("7 - зберегти мої зміни у файли");
                 Console.WriteLine("8 - перечитати дані з файлів");
             }
-            Console.WriteLine("9 - змінити власний пароль");
+            Console.WriteLine("9 - експорт колекції у CSV");
+            Console.WriteLine("10 - змінити власний пароль");
             Console.WriteLine("0 - вийти з облікового запису");
             Console.Write("Ваш вибір: ");
 
@@ -594,6 +650,9 @@ namespace MusicCollection
                     LoadAllData();
                     break;
                 case "9":
+                    ExportCsv();
+                    break;
+                case "10":
                     ChangeOwnPassword();
                     break;
                 case "0":
@@ -686,9 +745,9 @@ namespace MusicCollection
                 return;
             }
 
-            string title = SanitizeField(ReadText("Назва треку: "));
-            string artist = SanitizeField(ReadText("Виконавець: "));
-            string album = SanitizeField(ReadText("Альбом: "));
+            string title = ReadText("Назва треку: ");
+            string artist = ReadText("Виконавець: ");
+            string album = ReadText("Альбом: ");
 
             Console.WriteLine("Доступні жанри:");
             for (int i = 0; i < genreCount; i++)
@@ -758,8 +817,8 @@ namespace MusicCollection
                 return;
             }
 
-            titles[idx] = SanitizeField(ReadText($"Нова назва ({titles[idx]}): "));
-            artists[idx] = SanitizeField(ReadText($"Новий виконавець ({artists[idx]}): "));
+            titles[idx] = ReadText($"Нова назва ({titles[idx]}): ");
+            artists[idx] = ReadText($"Новий виконавець ({artists[idx]}): ");
             prices[idx] = ReadDouble($"Нова ціна ({prices[idx]:F2}): ", 0, 10000);
             isFavorites[idx] = ReadBool("Улюблений? (так/ні): ");
             hasUnsavedChanges = true;
